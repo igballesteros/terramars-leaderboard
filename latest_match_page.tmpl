@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Terraforming Mars Leaderboards!</title>
+</head>
+<body>
+    <div>
+        <h1>Terraforming Mars Leaderboards <i>(in Golang)</i></h1>
+    </div>
+    <div>
+        <div>
+            <h2>Leaderboard: {{ .Title }}</h2>
+            <h3>Date Played: {{ .Date }}</h3>
+        </div>
+        <div>
+        {{ range .Leaderboard}}
+            <p>Name: {{ .Name }}; victory Points: {{ .VictoryPoints }} Corporation: {{ .Corporation }} </p>
+        {{ end }}
+        </div>
+    </div>
+</body>
+</html>
