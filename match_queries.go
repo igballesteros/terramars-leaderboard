@@ -37,10 +37,10 @@ func fetchLatestMatch(matches []Match) (Match, bool) {
 }
 
 func buildLifetimePlayerVpsMap(results []MatchResult) map[string]int {
-	
+
 	lifetimePlayerVpsMap := make(map[string]int)
 
-	for _, result := range (results) {
+	for _, result := range results {
 		lifetimePlayerVpsMap[result.playerId] += result.victoryPoints
 	}
 
@@ -48,10 +48,10 @@ func buildLifetimePlayerVpsMap(results []MatchResult) map[string]int {
 }
 
 func buildPlayersPlacementMap(results []MatchResult) map[string]PlacementStats {
-	
+
 	playerPlacementStatsMap := make(map[string]PlacementStats)
 
-	for _, result := range(results) {
+	for _, result := range results {
 		stats := playerPlacementStatsMap[result.playerId]
 		stats.GamePoints += result.gamePoints
 		if result.placement == 1 {
@@ -68,4 +68,13 @@ func buildPlayersPlacementMap(results []MatchResult) map[string]PlacementStats {
 	}
 
 	return playerPlacementStatsMap
+}
+
+// latestMatchDate is the date the lifetime leaderboards are up to date with.
+func latestMatchDate(matches []Match) string {
+	latestMatch, ok := fetchLatestMatch(matches)
+	if !ok {
+		return ""
+	}
+	return latestMatch.datePlayed
 }

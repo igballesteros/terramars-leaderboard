@@ -1,6 +1,6 @@
 package main
 
 type Match struct {
-	matchId string
+	matchId    string
 	datePlayed string
 }

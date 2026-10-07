@@ -13,15 +13,15 @@ func homePage(w http.ResponseWriter, _ *http.Request) {
 
 func lifetimeVpsPage(w http.ResponseWriter, _ *http.Request) {
 
-	var tmplFile= "lifetime_vps_page.tmpl"
+	var tmplFile = "lifetime_vps_page.tmpl"
 
 	lifetimeVpsLeaderboard := buildLifetimeVpsLeaderboard(matchResults, players)
 	if len(lifetimeVpsLeaderboard) == 0 {
-		http.Error(w, "No results found for latest match", http.StatusNotFound)
+		http.Error(w, "No match results available", http.StatusNotFound)
 		return
 	}
 
-	lifetimeVpsPage := buildLifetimeVpsPage("Lifetime Vps Leaderboard", "todays date", lifetimeVpsLeaderboard)
+	lifetimeVpsPage := buildLifetimeVpsPage("Lifetime VPs Leaderboard", latestMatchDate(matches), lifetimeVpsLeaderboard)
 
 	tmpl, err := template.New(tmplFile).ParseFiles(tmplFile)
 	if err != nil {
@@ -55,13 +55,9 @@ func latestMatchPage(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "No results found for latest match", http.StatusNotFound)
 		return
 	}
-	
+
 	matchLeaderboard := buildMatchLeaderboard(latestMatchResults, players)
-	if len(matchLeaderboard) == 0 {
-		http.Error(w, "No results found for latest match", http.StatusNotFound)
-		return
-	}
-	
+
 	latestMatchPage := buildLatestMatchPage("Latest Match Played", latestMatchDate, matchLeaderboard)
 
 	tmpl, err := template.New(tmplFile).ParseFiles(tmplFile)
@@ -83,26 +79,21 @@ func lifetimePlacementsPage(w http.ResponseWriter, _ *http.Request) {
 	var tmplFile = "lifetime_placements_page.tmpl"
 
 	playersPlacementMap := buildPlayersPlacementMap(matchResults)
-	if len(playersPlacementMap) == 0{
-		http.Error(w, "No placement data found", http.StatusNotFound)
+	if len(playersPlacementMap) == 0 {
+		http.Error(w, "No match results available", http.StatusNotFound)
 		return
 	}
 
 	lifetimePlacementsLeaderboard := sortPlacementGps(playersPlacementMap, players)
-	if len(lifetimePlacementsLeaderboard) == 0 {
-		http.Error(w, "No results found for latest match", http.StatusNotFound)
-		return
-	}
 
-	lifetimePlacementsLeaderboardPage := buildLifetimePlacementPage("Overall Placements Leaderboard", "Todays date", lifetimePlacementsLeaderboard) 
+	lifetimePlacementsLeaderboardPage := buildLifetimePlacementPage("Overall Placements Leaderboard", latestMatchDate(matches), lifetimePlacementsLeaderboard)
 
-	tmpl, err := template.New(tmplFile).ParseFiles(tmplFile) 
+	tmpl, err := template.New(tmplFile).ParseFiles(tmplFile)
 	if err != nil {
 		log.Printf("Template parse error %v", err)
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
-	
 
 	err = tmpl.Execute(w, lifetimePlacementsLeaderboardPage)
 	if err != nil {

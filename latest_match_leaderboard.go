@@ -1,43 +1,34 @@
 package main
 
 import (
-	"fmt"
+	"cmp"
 	"slices"
 )
 
 type LeaderboardRow struct {
-	Name string
-	Alias string
-	Corporation string
-	Placement int
+	Name          string
+	Alias         string
+	Corporation   string
+	Placement     int
 	VictoryPoints int
-	Credits int
-	GamePoints int
+	Credits       int
+	GamePoints    int
 }
 
+// sortResultsVPs returns a sorted copy of results; the input is left untouched.
+// Order: VPs (high to low), credits (high to low), recorded placement, player id.
 func sortResultsVPs(results []MatchResult) []MatchResult {
-	// golang slice: pointer, len, capacity
+	sorted := slices.Clone(results)
 
-	// sort slice in ascending order depending on what the inner funciton returns
-	// ascending rules: if a < b -> -1, a > b -> 1
-
-	slices.SortFunc(results, func(a, b MatchResult) int {
-		if a.victoryPoints < b.victoryPoints {
-			return 1
-		}
-		if a.victoryPoints > b.victoryPoints {
-			return -1
-		}
-
-		if a.credits < b.credits {
-			return 1
-		}
-		if a. credits > b.credits {
-			return -1
-		}
-		return 0
+	slices.SortFunc(sorted, func(a, b MatchResult) int {
+		return cmp.Or(
+			cmp.Compare(b.victoryPoints, a.victoryPoints),
+			cmp.Compare(b.credits, a.credits),
+			cmp.Compare(a.placement, b.placement),
+			cmp.Compare(a.playerId, b.playerId),
+		)
 	})
-	return results
+	return sorted
 }
 
 func buildMatchLeaderboard(results []MatchResult, players []Player) []LeaderboardRow {
@@ -46,30 +37,20 @@ func buildMatchLeaderboard(results []MatchResult, players []Player) []Leaderboar
 	}
 
 	sorted := sortResultsVPs(results)
-	
+	playerMap := buildPlayerMap(players)
+
 	matchLeaderboard := []LeaderboardRow{}
 
-	playerMap := make(map[string]Player)
-
-	for _, player := range players {
-		playerMap[player.PlayerId] = player
-	}
-
-	for _, result := range(sorted) {
-		var leaderboardRow = LeaderboardRow{}
-
-		player, ok := playerMap[result.playerId]
-		if !ok {
-			fmt.Printf("Player id %s does not exist\n", result.playerId)
-		}
-		leaderboardRow.Name = player.Name
-		leaderboardRow.Alias = result.alias
-		leaderboardRow.Corporation = result.corporation
-		leaderboardRow.Placement = result.placement
-		leaderboardRow.VictoryPoints = result.victoryPoints
-		leaderboardRow.Credits = result.credits
-		leaderboardRow.GamePoints = result.gamePoints
-		matchLeaderboard = append(matchLeaderboard, leaderboardRow)
+	for _, result := range sorted {
+		matchLeaderboard = append(matchLeaderboard, LeaderboardRow{
+			Name:          playerName(playerMap, result.playerId, result.alias),
+			Alias:         result.alias,
+			Corporation:   result.corporation,
+			Placement:     result.placement,
+			VictoryPoints: result.victoryPoints,
+			Credits:       result.credits,
+			GamePoints:    result.gamePoints,
+		})
 	}
 
 	return matchLeaderboard

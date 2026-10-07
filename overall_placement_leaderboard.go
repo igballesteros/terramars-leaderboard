@@ -1,62 +1,46 @@
 package main
 
 import (
-	"fmt"
+	"cmp"
 	"slices"
 )
 
 type PlacementLeaderboardRow struct {
 	PlayerId string
-	Name string
-	Placement int
+	Name     string
 	PlacementStats
 }
 
 type PlacementStats struct {
-	GamePoints int
-	FirstPlaces int
+	GamePoints   int
+	FirstPlaces  int
 	SecondPlaces int
-	ThirdPlaces int
+	ThirdPlaces  int
 }
 
+// sortPlacementGps orders players by game points, then first, second and third
+// places (all high to low), then name (A to Z), then player id.
 func sortPlacementGps(playerPlacementStatsMap map[string]PlacementStats, players []Player) []PlacementLeaderboardRow {
 	placementLeaderboard := []PlacementLeaderboardRow{}
-	playerMap := make(map[string]Player)
+	playerMap := buildPlayerMap(players)
 
-	for _, player := range players {
-		playerMap[player.PlayerId] = player
+	for playerId, placementStats := range playerPlacementStatsMap {
+		placementLeaderboard = append(placementLeaderboard, PlacementLeaderboardRow{
+			PlayerId:       playerId,
+			Name:           playerName(playerMap, playerId, ""),
+			PlacementStats: placementStats,
+		})
 	}
 
-	for playerId, placementStats := range(playerPlacementStatsMap) {
-		placementLeaderboardRow := PlacementLeaderboardRow{}
-		placementLeaderboardRow.PlayerId = playerId
-		placementLeaderboardRow.GamePoints = placementStats.GamePoints
-		placementLeaderboardRow.FirstPlaces = placementStats.FirstPlaces
-		placementLeaderboardRow.SecondPlaces = placementStats.SecondPlaces
-		placementLeaderboardRow.ThirdPlaces = placementStats.ThirdPlaces
-		player, ok := playerMap[playerId]
-		if !ok {
-			continue
-		}
-		placementLeaderboardRow.PlayerId = playerId
-		placementLeaderboardRow.Name = player.Name
-		placementLeaderboard = append(placementLeaderboard, placementLeaderboardRow)
-	}
-
-	fmt.Println("placement gps:", placementLeaderboard)
-
-	// golang slice: pointer, len, capacity
-
-	// sort slice in ascending order depending on what the inner funciton returns
-	// ascending rules: if a < b -> -1, a > b -> 1
 	slices.SortFunc(placementLeaderboard, func(a, b PlacementLeaderboardRow) int {
-		if a.GamePoints < b.GamePoints {
-			return 1
-		}
-		if a.GamePoints > b.GamePoints {
-			return -1
-		}
-		return 0
+		return cmp.Or(
+			cmp.Compare(b.GamePoints, a.GamePoints),
+			cmp.Compare(b.FirstPlaces, a.FirstPlaces),
+			cmp.Compare(b.SecondPlaces, a.SecondPlaces),
+			cmp.Compare(b.ThirdPlaces, a.ThirdPlaces),
+			cmp.Compare(a.Name, b.Name),
+			cmp.Compare(a.PlayerId, b.PlayerId),
+		)
 	})
 	return placementLeaderboard
 }

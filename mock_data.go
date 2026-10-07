@@ -1,6 +1,6 @@
 package main
 
-var players = []Player {
+var players = []Player{
 	{PlayerId: "001", Name: "Saitama"},
 	{PlayerId: "002", Name: "Karaguro"},
 	{PlayerId: "003", Name: "Uchiha"},
@@ -8,14 +8,14 @@ var players = []Player {
 	{PlayerId: "005", Name: "Fsdiaz"},
 }
 
-var matches = []Match {
+var matches = []Match{
 	{matchId: "001", datePlayed: "20260101"},
 	{matchId: "002", datePlayed: "20260202"},
 	{matchId: "003", datePlayed: "20260303"},
 	{matchId: "004", datePlayed: "20260404"},
 }
 
-var matchResults = []MatchResult {
+var matchResults = []MatchResult{
 	// game 1
 	{matchId: "001", playerId: "001", alias: "", corporation: "Credicor", placement: 1, victoryPoints: 90, credits: 100, gamePoints: 12},
 	{matchId: "001", playerId: "002", alias: "", corporation: "Ecoline", placement: 2, victoryPoints: 80, credits: 90, gamePoints: 9},

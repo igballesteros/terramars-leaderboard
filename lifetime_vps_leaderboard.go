@@ -1,60 +1,36 @@
 package main
 
 import (
-	"fmt"
+	"cmp"
 	"slices"
 )
 
 type LifetimeVpsLeaderboardRow struct {
-	PlayerId string
-	Name string
+	PlayerId      string
+	Name          string
 	VictoryPoints int
-	GamePoints int
 }
 
+// sortLifetimeVps orders players by total VPs (high to low), then name (A to Z),
+// then player id.
 func sortLifetimeVps(lifetimeVpsMap map[string]int, players []Player) []LifetimeVpsLeaderboardRow {
 	lifetimeVpsLeaderboard := []LifetimeVpsLeaderboardRow{}
-	playerMap := make(map[string]Player)
+	playerMap := buildPlayerMap(players)
 
-	for _, player := range players {
-		playerMap[player.PlayerId] = player
+	for playerId, totalVps := range lifetimeVpsMap {
+		lifetimeVpsLeaderboard = append(lifetimeVpsLeaderboard, LifetimeVpsLeaderboardRow{
+			PlayerId:      playerId,
+			Name:          playerName(playerMap, playerId, ""),
+			VictoryPoints: totalVps,
+		})
 	}
-
-	for playerId, totalVps := range(lifetimeVpsMap) {
-		lifetimeVpsRow := LifetimeVpsLeaderboardRow{}
-		lifetimeVpsRow.PlayerId = playerId
-		lifetimeVpsRow.VictoryPoints = totalVps
-		player, ok := playerMap[playerId]
-		if !ok {
-			continue
-		}
-		
-		lifetimeVpsRow.Name = player.Name
-		lifetimeVpsLeaderboard = append(lifetimeVpsLeaderboard, lifetimeVpsRow)
-	}
-
-	fmt.Println(lifetimeVpsLeaderboard)
 
 	slices.SortFunc(lifetimeVpsLeaderboard, func(a, b LifetimeVpsLeaderboardRow) int {
-		if a.VictoryPoints < b.VictoryPoints {
-			return 1
-		}
-		if a.VictoryPoints > b.VictoryPoints {
-			return -1
-		}
-		if a.Name < b.Name {
-			return 1
-		}
-		if a.Name > b.Name {
-			return -1
-		}
-		if a.PlayerId < b.PlayerId {
-			return 1
-		}
-		if a.PlayerId > b.PlayerId {
-			return -1
-		}
-		return 0
+		return cmp.Or(
+			cmp.Compare(b.VictoryPoints, a.VictoryPoints),
+			cmp.Compare(a.Name, b.Name),
+			cmp.Compare(a.PlayerId, b.PlayerId),
+		)
 	})
 
 	return lifetimeVpsLeaderboard

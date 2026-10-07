@@ -1,8 +1,8 @@
 package main
 
 type LatestMatchPage struct {
-	Title string
-	Date string
+	Title       string
+	Date        string
 	Leaderboard []LeaderboardRow
 }
 
