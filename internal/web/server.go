@@ -23,5 +23,9 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /latestmatch", s.latestMatchPage)
 	mux.HandleFunc("GET /lifetimevps", s.lifetimeVpsPage)
 	mux.HandleFunc("GET /lifetimeplacements", s.lifetimePlacementsPage)
+
+	// Admin pages. Not protected yet: step 7 adds the login.
+	mux.HandleFunc("GET /admin/matches/new", s.newMatchPage)
+	mux.HandleFunc("POST /admin/matches", s.createMatch)
 	return mux
 }

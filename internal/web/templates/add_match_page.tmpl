@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Terraforming Mars Leaderboards!</title>
+</head>
+<body>
+    <div>
+        <h1>Terraforming Mars Leaderboards <i>(in Golang)</i></h1>
+    </div>
+    <div>
+        <h2>{{ .Title }}</h2>
+
+        {{ if .Saved }}
+            <p><b>Match saved.</b> <a href="/latestmatch">See the latest match</a> or add another one below.</p>
+        {{ end }}
+
+        {{ if .Problems }}
+            <p><b>Please fix the following:</b></p>
+            <ul>
+            {{ range .Problems }}
+                <li>{{ . }}</li>
+            {{ end }}
+            </ul>
+        {{ end }}
+
+        <form method="post" action="/admin/matches">
+            <p>
+                <label>Date played: <input type="date" name="date" value="{{ .Form.Date }}" required></label>
+            </p>
+
+            <table>
+                <thead>
+                    <tr><th>Player</th><th>Alias</th><th>Corporation</th><th>VPs</th><th>Credits</th><th></th></tr>
+                </thead>
+                <tbody id="rows">
+                {{ range .Form.Rows }}
+                    {{ template "match-form-row" . }}
+                {{ end }}
+                </tbody>
+            </table>
+
+            <p>
+                <button type="button" id="add-row">Add player</button>
+                ({{ .MinPlayers }} to {{ .MaxPlayers }} players)
+            </p>
+            <p>
+                <button type="submit">Save match</button>
+            </p>
+        </form>
+
+        <!-- Suggestions for the player inputs: existing players. Any new name creates a new player. -->
+        <datalist id="players">
+        {{ range .Players }}
+            <option value="{{ .Name }}">
+        {{ end }}
+        </datalist>
+
+        <!-- Not shown: the "Add player" button copies this row. -->
+        <template id="row-template">
+            {{ template "match-form-row" .BlankRow }}
+        </template>
+    </div>
+
+    <script>
+        const minPlayers = {{ .MinPlayers }};
+        const maxPlayers = {{ .MaxPlayers }};
+        const rows = document.getElementById("rows");
+        const rowTemplate = document.getElementById("row-template");
+        const addButton = document.getElementById("add-row");
+
+        // Disable "Add player" at the maximum and "Remove" at the minimum.
+        function updateButtons() {
+            const count = rows.children.length;
+            addButton.disabled = count >= maxPlayers;
+            for (const button of rows.querySelectorAll(".remove-row")) {
+                button.disabled = count <= minPlayers;
+            }
+        }
+
+        addButton.addEventListener("click", () => {
+            rows.appendChild(rowTemplate.content.cloneNode(true));
+            updateButtons();
+        });
+
+        rows.addEventListener("click", (event) => {
+            if (event.target.classList.contains("remove-row")) {
+                event.target.closest("tr").remove();
+                updateButtons();
+            }
+        });
+
+        updateButtons();
+    </script>
+</body>
+</html>
+
+{{ define "match-form-row" }}
+<tr>
+    <td><input name="player" list="players" value="{{ .Player }}" required></td>
+    <td><input name="alias" value="{{ .Alias }}"></td>
+    <td><input name="corporation" value="{{ .Corporation }}"></td>
+    <td><input name="vps" type="number" min="0" value="{{ .VPs }}" required></td>
+    <td><input name="credits" type="number" min="0" value="{{ .Credits }}" required></td>
+    <td><button type="button" class="remove-row">Remove</button></td>
+</tr>
+{{ end }}

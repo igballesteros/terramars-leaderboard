@@ -18,8 +18,9 @@ var templateFS embed.FS
 var templates = template.Must(template.ParseFS(templateFS, "templates/*.tmpl"))
 
 // render executes the named template into a buffer first, so a template error
-// returns a clean 500 instead of half a page.
-func render(w http.ResponseWriter, name string, data any) {
+// returns a clean 500 instead of half a page. status is the HTTP status code
+// to send with the page (usually http.StatusOK).
+func render(w http.ResponseWriter, status int, name string, data any) {
 	var buf bytes.Buffer
 
 	err := templates.ExecuteTemplate(&buf, name, data)
@@ -29,5 +30,6 @@ func render(w http.ResponseWriter, name string, data any) {
 		return
 	}
 
+	w.WriteHeader(status)
 	buf.WriteTo(w)
 }

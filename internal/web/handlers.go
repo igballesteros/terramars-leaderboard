@@ -38,7 +38,7 @@ func (s *Server) lifetimeVpsPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	page := buildLifetimeVpsPage("Lifetime VPs Leaderboard", leaderboard.LatestMatchDate(data.Matches), lifetimeVpsLeaderboard)
-	render(w, "lifetime_vps_page.tmpl", page)
+	render(w, http.StatusOK, "lifetime_vps_page.tmpl", page)
 }
 
 func (s *Server) latestMatchPage(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +62,7 @@ func (s *Server) latestMatchPage(w http.ResponseWriter, r *http.Request) {
 	matchLeaderboard := leaderboard.BuildMatch(latestMatchResults, data.Players)
 
 	page := buildLatestMatchPage("Latest Match Played", latestMatch.DatePlayed, matchLeaderboard)
-	render(w, "latest_match_page.tmpl", page)
+	render(w, http.StatusOK, "latest_match_page.tmpl", page)
 }
 
 func (s *Server) lifetimePlacementsPage(w http.ResponseWriter, r *http.Request) {
@@ -78,5 +78,5 @@ func (s *Server) lifetimePlacementsPage(w http.ResponseWriter, r *http.Request) 
 	}
 
 	page := buildLifetimePlacementPage("Overall Placements Leaderboard", leaderboard.LatestMatchDate(data.Matches), lifetimePlacementsLeaderboard)
-	render(w, "lifetime_placements_page.tmpl", page)
+	render(w, http.StatusOK, "lifetime_placements_page.tmpl", page)
 }
