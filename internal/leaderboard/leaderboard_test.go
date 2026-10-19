@@ -1,6 +1,7 @@
 package leaderboard
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -17,23 +18,23 @@ func TestLatestMatch(t *testing.T) {
 	tests := []struct {
 		name    string
 		matches []Match
-		wantId  string
+		wantID  int64
 		wantOk  bool
 	}{
-		{"no matches", []Match{}, "", false},
-		{"mock data", matches, "004", true},
+		{"no matches", []Match{}, 0, false},
+		{"mock data", matches, 4, true},
 		{"unordered input", []Match{
-			{ID: "a", DatePlayed: "20260202"},
-			{ID: "b", DatePlayed: "20260505"},
-			{ID: "c", DatePlayed: "20260101"},
-		}, "b", true},
+			{ID: 10, DatePlayed: "2026-02-02"},
+			{ID: 11, DatePlayed: "2026-05-05"},
+			{ID: 12, DatePlayed: "2026-01-01"},
+		}, 11, true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := LatestMatch(tt.matches)
-			if ok != tt.wantOk || got.ID != tt.wantId {
-				t.Errorf("got (%q, %v), want (%q, %v)", got.ID, ok, tt.wantId, tt.wantOk)
+			if ok != tt.wantOk || got.ID != tt.wantID {
+				t.Errorf("got (%d, %v), want (%d, %v)", got.ID, ok, tt.wantID, tt.wantOk)
 			}
 		})
 	}
@@ -41,23 +42,23 @@ func TestLatestMatch(t *testing.T) {
 
 func TestResultsForMatch(t *testing.T) {
 	tests := []struct {
-		matchId string
+		matchID int64
 		want    int
 	}{
-		{"001", 5},
-		{"004", 5},
-		{"999", 0},
+		{1, 5},
+		{4, 5},
+		{999, 0},
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.matchId, func(t *testing.T) {
-			got := ResultsForMatch(tt.matchId, matchResults)
+		t.Run(fmt.Sprint(tt.matchID), func(t *testing.T) {
+			got := ResultsForMatch(tt.matchID, matchResults)
 			if len(got) != tt.want {
 				t.Fatalf("got %d results, want %d", len(got), tt.want)
 			}
 			for _, result := range got {
-				if result.MatchID != tt.matchId {
-					t.Errorf("got result for match %q", result.MatchID)
+				if result.MatchID != tt.matchID {
+					t.Errorf("got result for match %d", result.MatchID)
 				}
 			}
 		})
@@ -75,21 +76,21 @@ func TestBuildMatch(t *testing.T) {
 	}{
 		{
 			name:    "mock latest match",
-			results: ResultsForMatch("004", matchResults),
+			results: ResultsForMatch(4, matchResults),
 			players: players,
 			want:    []string{"Uchiha", "Niejo", "Fsdiaz", "Saitama", "Karaguro"},
 		},
 		{
 			name:    "equal VPs broken by credits",
-			results: ResultsForMatch("002", matchResults),
+			results: ResultsForMatch(2, matchResults),
 			players: players,
 			want:    []string{"Uchiha", "Niejo", "Karaguro", "Saitama", "Fsdiaz"},
 		},
 		{
 			name: "equal VPs and credits broken by placement",
 			results: []MatchResult{
-				{MatchID: "x", PlayerID: "002", Placement: 2, VictoryPoints: 50, Credits: 10},
-				{MatchID: "x", PlayerID: "001", Placement: 1, VictoryPoints: 50, Credits: 10},
+				{MatchID: 99, PlayerID: 2, Placement: 2, VictoryPoints: 50, Credits: 10},
+				{MatchID: 99, PlayerID: 1, Placement: 1, VictoryPoints: 50, Credits: 10},
 			},
 			players: players,
 			want:    []string{"Saitama", "Karaguro"},
@@ -97,8 +98,8 @@ func TestBuildMatch(t *testing.T) {
 		{
 			name: "unknown player falls back to alias, then id",
 			results: []MatchResult{
-				{MatchID: "x", PlayerID: "900", Alias: "Guest", VictoryPoints: 60},
-				{MatchID: "x", PlayerID: "901", VictoryPoints: 50},
+				{MatchID: 99, PlayerID: 900, Alias: "Guest", VictoryPoints: 60},
+				{MatchID: 99, PlayerID: 901, VictoryPoints: 50},
 			},
 			players: players,
 			want:    []string{"Guest", "Player 901"},
@@ -123,13 +124,13 @@ func TestBuildMatch(t *testing.T) {
 
 func TestBuildMatchDoesNotMutateInput(t *testing.T) {
 	results := []MatchResult{
-		{MatchID: "x", PlayerID: "001", VictoryPoints: 10},
-		{MatchID: "x", PlayerID: "002", VictoryPoints: 20},
+		{MatchID: 99, PlayerID: 1, VictoryPoints: 10},
+		{MatchID: 99, PlayerID: 2, VictoryPoints: 20},
 	}
 
 	BuildMatch(results, players)
 
-	if results[0].PlayerID != "001" {
+	if results[0].PlayerID != 1 {
 		t.Errorf("input slice was reordered")
 	}
 }
@@ -162,17 +163,17 @@ func TestBuildLifetimeVPs(t *testing.T) {
 		{
 			name: "equal VPs sorted by name A to Z",
 			results: []MatchResult{
-				{PlayerID: "003", VictoryPoints: 50},
-				{PlayerID: "001", VictoryPoints: 50},
-				{PlayerID: "002", VictoryPoints: 50},
+				{PlayerID: 3, VictoryPoints: 50},
+				{PlayerID: 1, VictoryPoints: 50},
+				{PlayerID: 2, VictoryPoints: 50},
 			},
 			want: []row{{"Karaguro", 50}, {"Saitama", 50}, {"Uchiha", 50}},
 		},
 		{
 			name: "unknown player is kept",
 			results: []MatchResult{
-				{PlayerID: "001", VictoryPoints: 40},
-				{PlayerID: "900", VictoryPoints: 70},
+				{PlayerID: 1, VictoryPoints: 40},
+				{PlayerID: 900, VictoryPoints: 70},
 			},
 			want: []row{{"Player 900", 70}, {"Saitama", 40}},
 		},
@@ -196,12 +197,12 @@ func TestBuildLifetimeVPs(t *testing.T) {
 func TestBuildPlayersPlacementMap(t *testing.T) {
 	got := buildPlayersPlacementMap(matchResults)
 
-	want := map[string]PlacementStats{
-		"001": {GamePoints: 18, FirstPlaces: 1, SecondPlaces: 0, ThirdPlaces: 0},
-		"002": {GamePoints: 21, FirstPlaces: 0, SecondPlaces: 1, ThirdPlaces: 2},
-		"003": {GamePoints: 33, FirstPlaces: 2, SecondPlaces: 0, ThirdPlaces: 1},
-		"004": {GamePoints: 30, FirstPlaces: 0, SecondPlaces: 3, ThirdPlaces: 0},
-		"005": {GamePoints: 18, FirstPlaces: 1, SecondPlaces: 0, ThirdPlaces: 1},
+	want := map[int64]PlacementStats{
+		1: {GamePoints: 18, FirstPlaces: 1, SecondPlaces: 0, ThirdPlaces: 0},
+		2: {GamePoints: 21, FirstPlaces: 0, SecondPlaces: 1, ThirdPlaces: 2},
+		3: {GamePoints: 33, FirstPlaces: 2, SecondPlaces: 0, ThirdPlaces: 1},
+		4: {GamePoints: 30, FirstPlaces: 0, SecondPlaces: 3, ThirdPlaces: 0},
+		5: {GamePoints: 18, FirstPlaces: 1, SecondPlaces: 0, ThirdPlaces: 1},
 	}
 
 	if len(got) != len(want) {
@@ -209,7 +210,7 @@ func TestBuildPlayersPlacementMap(t *testing.T) {
 	}
 	for id, stats := range want {
 		if got[id] != stats {
-			t.Errorf("player %s: got %+v, want %+v", id, got[id], stats)
+			t.Errorf("player %d: got %+v, want %+v", id, got[id], stats)
 		}
 	}
 }
@@ -219,7 +220,7 @@ func TestSortPlacementGps(t *testing.T) {
 
 	tests := []struct {
 		name  string
-		stats map[string]PlacementStats
+		stats map[int64]PlacementStats
 		want  []string
 	}{
 		{
@@ -231,34 +232,34 @@ func TestSortPlacementGps(t *testing.T) {
 		},
 		{
 			name: "equal game points broken by first places",
-			stats: map[string]PlacementStats{
-				"001": {GamePoints: 20, FirstPlaces: 0, SecondPlaces: 5},
-				"002": {GamePoints: 20, FirstPlaces: 1},
+			stats: map[int64]PlacementStats{
+				1: {GamePoints: 20, FirstPlaces: 0, SecondPlaces: 5},
+				2: {GamePoints: 20, FirstPlaces: 1},
 			},
 			want: []string{"Karaguro", "Saitama"},
 		},
 		{
 			name: "equal game points broken by second places",
-			stats: map[string]PlacementStats{
-				"001": {GamePoints: 20, FirstPlaces: 1, SecondPlaces: 0},
-				"002": {GamePoints: 20, FirstPlaces: 1, SecondPlaces: 1},
+			stats: map[int64]PlacementStats{
+				1: {GamePoints: 20, FirstPlaces: 1, SecondPlaces: 0},
+				2: {GamePoints: 20, FirstPlaces: 1, SecondPlaces: 1},
 			},
 			want: []string{"Karaguro", "Saitama"},
 		},
 		{
 			name: "full tie sorted by name A to Z",
-			stats: map[string]PlacementStats{
-				"003": {GamePoints: 10},
-				"001": {GamePoints: 10},
-				"002": {GamePoints: 10},
+			stats: map[int64]PlacementStats{
+				3: {GamePoints: 10},
+				1: {GamePoints: 10},
+				2: {GamePoints: 10},
 			},
 			want: []string{"Karaguro", "Saitama", "Uchiha"},
 		},
 		{
 			name: "unknown player is kept",
-			stats: map[string]PlacementStats{
-				"001": {GamePoints: 5},
-				"900": {GamePoints: 9},
+			stats: map[int64]PlacementStats{
+				1:   {GamePoints: 5},
+				900: {GamePoints: 9},
 			},
 			want: []string{"Player 900", "Saitama"},
 		},

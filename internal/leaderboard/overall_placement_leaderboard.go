@@ -6,7 +6,7 @@ import (
 )
 
 type PlacementRow struct {
-	PlayerID string
+	PlayerID int64
 	Name     string
 	PlacementStats
 }
@@ -20,7 +20,7 @@ type PlacementStats struct {
 
 // sortPlacementGps orders players by game points, then first, second and third
 // places (all high to low), then name (A to Z), then player id.
-func sortPlacementGps(playerPlacementStatsMap map[string]PlacementStats, players []Player) []PlacementRow {
+func sortPlacementGps(playerPlacementStatsMap map[int64]PlacementStats, players []Player) []PlacementRow {
 	placementLeaderboard := []PlacementRow{}
 	playerMap := buildPlayerMap(players)
 

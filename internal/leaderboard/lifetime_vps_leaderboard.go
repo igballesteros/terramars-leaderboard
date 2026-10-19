@@ -6,14 +6,14 @@ import (
 )
 
 type LifetimeVPsRow struct {
-	PlayerID      string
+	PlayerID      int64
 	Name          string
 	VictoryPoints int
 }
 
 // sortLifetimeVps orders players by total VPs (high to low), then name (A to Z),
 // then player id.
-func sortLifetimeVps(lifetimeVpsMap map[string]int, players []Player) []LifetimeVPsRow {
+func sortLifetimeVps(lifetimeVpsMap map[int64]int, players []Player) []LifetimeVPsRow {
 	lifetimeVpsLeaderboard := []LifetimeVPsRow{}
 	playerMap := buildPlayerMap(players)
 

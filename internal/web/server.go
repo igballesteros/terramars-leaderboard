@@ -3,19 +3,17 @@ package web
 import (
 	"net/http"
 
-	"terramars-leaderboard/internal/leaderboard"
+	"terramars-leaderboard/internal/store"
 )
 
 // Server holds everything the handlers need. main builds it and passes the
-// data in, so the handlers don't care where the data comes from.
+// store in, so the handlers don't care how or where the data is stored.
 type Server struct {
-	players []leaderboard.Player
-	matches []leaderboard.Match
-	results []leaderboard.MatchResult
+	store *store.Store
 }
 
-func NewServer(players []leaderboard.Player, matches []leaderboard.Match, results []leaderboard.MatchResult) *Server {
-	return &Server{players: players, matches: matches, results: results}
+func NewServer(st *store.Store) *Server {
+	return &Server{store: st}
 }
 
 // Routes maps each URL to the handler that serves it.

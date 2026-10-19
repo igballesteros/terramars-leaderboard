@@ -1,8 +1,8 @@
 package leaderboard
 
 type MatchResult struct {
-	MatchID       string
-	PlayerID      string
+	MatchID       int64
+	PlayerID      int64
 	Alias         string
 	Corporation   string
 	Placement     int

@@ -2,6 +2,8 @@ package main
 
 import (
 	"cmp"
+	"context"
+	"flag"
 	"log"
 	"net/http"
 	"os"
@@ -12,7 +14,30 @@ import (
 )
 
 func main() {
-	app := web.NewServer(store.Players, store.Matches, store.Results)
+	seed := flag.Bool("seed", false, "fill an empty database with the mock data")
+	flag.Parse()
+
+	dbPath := cmp.Or(os.Getenv("DB_PATH"), "leaderboard.db")
+
+	st, err := store.Open(dbPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer st.Close()
+
+	if *seed {
+		seeded, err := st.SeedIfEmpty(context.Background())
+		if err != nil {
+			log.Fatal(err)
+		}
+		if seeded {
+			log.Printf("seeded %s with mock data", dbPath)
+		} else {
+			log.Printf("%s already has data, not seeding", dbPath)
+		}
+	}
+
+	app := web.NewServer(st)
 
 	// Hosts pass the port as a bare number (e.g. "8080").
 	port := cmp.Or(os.Getenv("PORT"), "8080")
@@ -26,6 +51,7 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 
+	log.Printf("using database %s", dbPath)
 	log.Printf("listening on %s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
 }

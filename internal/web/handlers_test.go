@@ -1,16 +1,38 @@
 package web
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"terramars-leaderboard/internal/store"
 )
 
-func newTestServer() *Server {
-	return NewServer(store.Players, store.Matches, store.Results)
+// openTestStore creates a fresh database in a temporary folder that Go
+// deletes when the test ends.
+func openTestStore(t *testing.T) *store.Store {
+	t.Helper()
+
+	st, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	t.Cleanup(func() { st.Close() })
+	return st
+}
+
+// newTestServer returns a Server backed by a database filled with the mock data.
+func newTestServer(t *testing.T) *Server {
+	t.Helper()
+
+	st := openTestStore(t)
+	if _, err := st.SeedIfEmpty(context.Background()); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	return NewServer(st)
 }
 
 func TestPages(t *testing.T) {
@@ -21,21 +43,21 @@ func TestPages(t *testing.T) {
 	}{
 		{
 			path: "/latestmatch",
-			want: []string{"Latest Match Played", "20260404", "Uchiha"},
+			want: []string{"Latest Match Played", "2026-04-04", "Uchiha"},
 		},
 		{
 			path:    "/lifetimevps",
-			want:    []string{"Lifetime VPs Leaderboard", "20260404", "Niejo"},
+			want:    []string{"Lifetime VPs Leaderboard", "2026-04-04", "Niejo"},
 			notWant: []string{"todays date"},
 		},
 		{
 			path:    "/lifetimeplacements",
-			want:    []string{"Overall Placements Leaderboard", "20260404", "Uchiha"},
+			want:    []string{"Overall Placements Leaderboard", "2026-04-04", "Uchiha"},
 			notWant: []string{"Todays date"},
 		},
 	}
 
-	routes := newTestServer().Routes()
+	routes := newTestServer(t).Routes()
 
 	for _, tt := range tests {
 		t.Run(tt.path, func(t *testing.T) {
@@ -71,7 +93,7 @@ func TestRouting(t *testing.T) {
 		{http.MethodPost, "/latestmatch", http.StatusMethodNotAllowed},
 	}
 
-	routes := newTestServer().Routes()
+	routes := newTestServer(t).Routes()
 
 	for _, tt := range tests {
 		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
@@ -85,9 +107,9 @@ func TestRouting(t *testing.T) {
 	}
 }
 
-func TestEmptyServer(t *testing.T) {
-	// A Server built with no data must answer 404, not crash.
-	routes := NewServer(nil, nil, nil).Routes()
+func TestEmptyDatabase(t *testing.T) {
+	// A database with no matches must answer 404, not crash.
+	routes := NewServer(openTestStore(t)).Routes()
 
 	for _, path := range []string{"/latestmatch", "/lifetimevps", "/lifetimeplacements"} {
 		rec := httptest.NewRecorder()
@@ -96,5 +118,19 @@ func TestEmptyServer(t *testing.T) {
 		if rec.Code != http.StatusNotFound {
 			t.Errorf("%s: got status %d, want 404", path, rec.Code)
 		}
+	}
+}
+
+func TestDatabaseError(t *testing.T) {
+	// If the database can't be read, pages answer 500 instead of crashing.
+	st := openTestStore(t)
+	st.Close()
+	routes := NewServer(st).Routes()
+
+	rec := httptest.NewRecorder()
+	routes.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/latestmatch", nil))
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Errorf("got status %d, want 500", rec.Code)
 	}
 }

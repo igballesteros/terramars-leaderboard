@@ -1,7 +1,7 @@
 package leaderboard
 
 // ResultsForMatch returns the results that belong to matchID.
-func ResultsForMatch(matchID string, results []MatchResult) []MatchResult {
+func ResultsForMatch(matchID int64, results []MatchResult) []MatchResult {
 	matchResults := []MatchResult{}
 
 	for _, result := range results {
@@ -39,8 +39,8 @@ func LatestMatchDate(matches []Match) string {
 	return latestMatch.DatePlayed
 }
 
-func buildLifetimePlayerVpsMap(results []MatchResult) map[string]int {
-	lifetimePlayerVpsMap := make(map[string]int)
+func buildLifetimePlayerVpsMap(results []MatchResult) map[int64]int {
+	lifetimePlayerVpsMap := make(map[int64]int)
 
 	for _, result := range results {
 		lifetimePlayerVpsMap[result.PlayerID] += result.VictoryPoints
@@ -49,8 +49,8 @@ func buildLifetimePlayerVpsMap(results []MatchResult) map[string]int {
 	return lifetimePlayerVpsMap
 }
 
-func buildPlayersPlacementMap(results []MatchResult) map[string]PlacementStats {
-	playerPlacementStatsMap := make(map[string]PlacementStats)
+func buildPlayersPlacementMap(results []MatchResult) map[int64]PlacementStats {
+	playerPlacementStatsMap := make(map[int64]PlacementStats)
 
 	for _, result := range results {
 		stats := playerPlacementStatsMap[result.PlayerID]
