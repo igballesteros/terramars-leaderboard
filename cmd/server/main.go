@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	seed := flag.Bool("seed", false, "fill an empty database with the mock data")
+	seed := flag.Bool("seed", false, "fill an empty database with the mock data, then exit")
 	flag.Parse()
 
 	dbPath := cmp.Or(os.Getenv("DB_PATH"), "leaderboard.db")
@@ -35,6 +35,7 @@ func main() {
 		} else {
 			log.Printf("%s already has data, not seeding", dbPath)
 		}
+		return
 	}
 
 	app := web.NewServer(st)

@@ -1,0 +1,5 @@
+# Files Docker should not copy into the build.
+.git
+*.db
+*.db-wal
+*.db-shm
