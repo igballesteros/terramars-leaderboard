@@ -1,4 +1,4 @@
-package main
+package leaderboard
 
 import (
 	"slices"
@@ -13,7 +13,7 @@ func names[T any](rows []T, name func(T) string) []string {
 	return out
 }
 
-func TestFetchLatestMatch(t *testing.T) {
+func TestLatestMatch(t *testing.T) {
 	tests := []struct {
 		name    string
 		matches []Match
@@ -23,23 +23,23 @@ func TestFetchLatestMatch(t *testing.T) {
 		{"no matches", []Match{}, "", false},
 		{"mock data", matches, "004", true},
 		{"unordered input", []Match{
-			{matchId: "a", datePlayed: "20260202"},
-			{matchId: "b", datePlayed: "20260505"},
-			{matchId: "c", datePlayed: "20260101"},
+			{ID: "a", DatePlayed: "20260202"},
+			{ID: "b", DatePlayed: "20260505"},
+			{ID: "c", DatePlayed: "20260101"},
 		}, "b", true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, ok := fetchLatestMatch(tt.matches)
-			if ok != tt.wantOk || got.matchId != tt.wantId {
-				t.Errorf("got (%q, %v), want (%q, %v)", got.matchId, ok, tt.wantId, tt.wantOk)
+			got, ok := LatestMatch(tt.matches)
+			if ok != tt.wantOk || got.ID != tt.wantId {
+				t.Errorf("got (%q, %v), want (%q, %v)", got.ID, ok, tt.wantId, tt.wantOk)
 			}
 		})
 	}
 }
 
-func TestFetchMatchResults(t *testing.T) {
+func TestResultsForMatch(t *testing.T) {
 	tests := []struct {
 		matchId string
 		want    int
@@ -51,21 +51,21 @@ func TestFetchMatchResults(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.matchId, func(t *testing.T) {
-			got := fetchMatchResults(tt.matchId, matchResults)
+			got := ResultsForMatch(tt.matchId, matchResults)
 			if len(got) != tt.want {
 				t.Fatalf("got %d results, want %d", len(got), tt.want)
 			}
 			for _, result := range got {
-				if result.matchId != tt.matchId {
-					t.Errorf("got result for match %q", result.matchId)
+				if result.MatchID != tt.matchId {
+					t.Errorf("got result for match %q", result.MatchID)
 				}
 			}
 		})
 	}
 }
 
-func TestBuildMatchLeaderboard(t *testing.T) {
-	rowName := func(r LeaderboardRow) string { return r.Name }
+func TestBuildMatch(t *testing.T) {
+	rowName := func(r MatchRow) string { return r.Name }
 
 	tests := []struct {
 		name    string
@@ -75,21 +75,21 @@ func TestBuildMatchLeaderboard(t *testing.T) {
 	}{
 		{
 			name:    "mock latest match",
-			results: fetchMatchResults("004", matchResults),
+			results: ResultsForMatch("004", matchResults),
 			players: players,
 			want:    []string{"Uchiha", "Niejo", "Fsdiaz", "Saitama", "Karaguro"},
 		},
 		{
 			name:    "equal VPs broken by credits",
-			results: fetchMatchResults("002", matchResults),
+			results: ResultsForMatch("002", matchResults),
 			players: players,
 			want:    []string{"Uchiha", "Niejo", "Karaguro", "Saitama", "Fsdiaz"},
 		},
 		{
 			name: "equal VPs and credits broken by placement",
 			results: []MatchResult{
-				{matchId: "x", playerId: "002", placement: 2, victoryPoints: 50, credits: 10},
-				{matchId: "x", playerId: "001", placement: 1, victoryPoints: 50, credits: 10},
+				{MatchID: "x", PlayerID: "002", Placement: 2, VictoryPoints: 50, Credits: 10},
+				{MatchID: "x", PlayerID: "001", Placement: 1, VictoryPoints: 50, Credits: 10},
 			},
 			players: players,
 			want:    []string{"Saitama", "Karaguro"},
@@ -97,8 +97,8 @@ func TestBuildMatchLeaderboard(t *testing.T) {
 		{
 			name: "unknown player falls back to alias, then id",
 			results: []MatchResult{
-				{matchId: "x", playerId: "900", alias: "Guest", victoryPoints: 60},
-				{matchId: "x", playerId: "901", victoryPoints: 50},
+				{MatchID: "x", PlayerID: "900", Alias: "Guest", VictoryPoints: 60},
+				{MatchID: "x", PlayerID: "901", VictoryPoints: 50},
 			},
 			players: players,
 			want:    []string{"Guest", "Player 901"},
@@ -113,7 +113,7 @@ func TestBuildMatchLeaderboard(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := names(buildMatchLeaderboard(tt.results, tt.players), rowName)
+			got := names(BuildMatch(tt.results, tt.players), rowName)
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}
@@ -121,25 +121,25 @@ func TestBuildMatchLeaderboard(t *testing.T) {
 	}
 }
 
-func TestBuildMatchLeaderboardDoesNotMutateInput(t *testing.T) {
+func TestBuildMatchDoesNotMutateInput(t *testing.T) {
 	results := []MatchResult{
-		{matchId: "x", playerId: "001", victoryPoints: 10},
-		{matchId: "x", playerId: "002", victoryPoints: 20},
+		{MatchID: "x", PlayerID: "001", VictoryPoints: 10},
+		{MatchID: "x", PlayerID: "002", VictoryPoints: 20},
 	}
 
-	buildMatchLeaderboard(results, players)
+	BuildMatch(results, players)
 
-	if results[0].playerId != "001" {
+	if results[0].PlayerID != "001" {
 		t.Errorf("input slice was reordered")
 	}
 }
 
-func TestBuildLifetimeVpsLeaderboard(t *testing.T) {
+func TestBuildLifetimeVPs(t *testing.T) {
 	type row struct {
 		Name string
 		VPs  int
 	}
-	toRows := func(rows []LifetimeVpsLeaderboardRow) []row {
+	toRows := func(rows []LifetimeVPsRow) []row {
 		out := []row{}
 		for _, r := range rows {
 			out = append(out, row{r.Name, r.VictoryPoints})
@@ -162,17 +162,17 @@ func TestBuildLifetimeVpsLeaderboard(t *testing.T) {
 		{
 			name: "equal VPs sorted by name A to Z",
 			results: []MatchResult{
-				{playerId: "003", victoryPoints: 50},
-				{playerId: "001", victoryPoints: 50},
-				{playerId: "002", victoryPoints: 50},
+				{PlayerID: "003", VictoryPoints: 50},
+				{PlayerID: "001", VictoryPoints: 50},
+				{PlayerID: "002", VictoryPoints: 50},
 			},
 			want: []row{{"Karaguro", 50}, {"Saitama", 50}, {"Uchiha", 50}},
 		},
 		{
 			name: "unknown player is kept",
 			results: []MatchResult{
-				{playerId: "001", victoryPoints: 40},
-				{playerId: "900", victoryPoints: 70},
+				{PlayerID: "001", VictoryPoints: 40},
+				{PlayerID: "900", VictoryPoints: 70},
 			},
 			want: []row{{"Player 900", 70}, {"Saitama", 40}},
 		},
@@ -185,7 +185,7 @@ func TestBuildLifetimeVpsLeaderboard(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := toRows(buildLifetimeVpsLeaderboard(tt.results, players))
+			got := toRows(BuildLifetimeVPs(tt.results, players))
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}
@@ -215,7 +215,7 @@ func TestBuildPlayersPlacementMap(t *testing.T) {
 }
 
 func TestSortPlacementGps(t *testing.T) {
-	rowName := func(r PlacementLeaderboardRow) string { return r.Name }
+	rowName := func(r PlacementRow) string { return r.Name }
 
 	tests := []struct {
 		name  string
