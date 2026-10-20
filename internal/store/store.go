@@ -31,6 +31,19 @@ CREATE TABLE IF NOT EXISTS match_results (
 	game_points    INTEGER NOT NULL,
 	PRIMARY KEY (match_id, player_id)
 );
+
+CREATE TABLE IF NOT EXISTS admins (
+	id            INTEGER PRIMARY KEY,
+	username      TEXT    NOT NULL UNIQUE,
+	password_hash TEXT    NOT NULL
+);
+
+-- expires_at is Unix seconds, so checking expiry is a number comparison.
+CREATE TABLE IF NOT EXISTS sessions (
+	token      TEXT    PRIMARY KEY,
+	admin_id   INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+	expires_at INTEGER NOT NULL
+);
 `
 
 // Store is the only code that talks to the database.

@@ -38,6 +38,17 @@ func main() {
 		return
 	}
 
+	// The admin account comes from the environment; only its hash is stored.
+	adminUser := os.Getenv("ADMIN_USERNAME")
+	adminPass := os.Getenv("ADMIN_PASSWORD")
+	if adminUser == "" || adminPass == "" {
+		log.Fatal("ADMIN_USERNAME and ADMIN_PASSWORD must be set")
+	}
+	err = st.EnsureAdmin(context.Background(), adminUser, adminPass)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	app := web.NewServer(st)
 
 	// Hosts pass the port as a bare number (e.g. "8080").
