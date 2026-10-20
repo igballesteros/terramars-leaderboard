@@ -34,6 +34,32 @@ func (s *Store) LoadAll(ctx context.Context) (Data, error) {
 	return Data{Players: players, Matches: matches, Results: results}, nil
 }
 
+// UsedCorporations returns every corporation saved in a match, A→Z.
+func (s *Store) UsedCorporations(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT DISTINCT corporation FROM match_results WHERE corporation <> '' ORDER BY corporation`)
+	if err != nil {
+		return nil, fmt.Errorf("query corporations: %w", err)
+	}
+	defer rows.Close()
+
+	corporations := []string{}
+	for rows.Next() {
+		var corporation string
+		err := rows.Scan(&corporation)
+		if err != nil {
+			return nil, fmt.Errorf("scan corporation: %w", err)
+		}
+		corporations = append(corporations, corporation)
+	}
+
+	err = rows.Err()
+	if err != nil {
+		return nil, fmt.Errorf("read corporations: %w", err)
+	}
+	return corporations, nil
+}
+
 func (s *Store) Players(ctx context.Context) ([]leaderboard.Player, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT id, name FROM players ORDER BY id`)
 	if err != nil {

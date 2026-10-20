@@ -69,7 +69,8 @@ func readMatchForm(r *http.Request) (MatchForm, error) {
 
 // validate checks the form and turns it into store entries. It returns every
 // problem it finds (not just the first), so they can all be fixed at once.
-func (form MatchForm) validate() ([]store.MatchEntry, []string) {
+// A corporation may be left empty; otherwise it must be one of corporations.
+func (form MatchForm) validate(corporations []string) ([]store.MatchEntry, []string) {
 	problems := []string{}
 
 	_, err := time.Parse(time.DateOnly, form.Date) // time.DateOnly is "2006-01-02"
@@ -104,11 +105,22 @@ func (form MatchForm) validate() ([]store.MatchEntry, []string) {
 			problems = append(problems, fmt.Sprintf("Row %d: credits must be a whole number, 0 or more.", n))
 		}
 
+		// Save the listed spelling, so "ecoline" is stored as "Ecoline".
+		corporation := row.Corporation
+		if corporation != "" {
+			listed, ok := leaderboard.FindCorporation(corporations, corporation)
+			if ok {
+				corporation = listed
+			} else {
+				problems = append(problems, fmt.Sprintf("Row %d: %s is not a known corporation.", n, row.Corporation))
+			}
+		}
+
 		entries = append(entries, store.MatchEntry{
 			PlayerName: row.Player,
 			Result: leaderboard.MatchResult{
 				Alias:         row.Alias,
-				Corporation:   row.Corporation,
+				Corporation:   corporation,
 				VictoryPoints: vps,
 				Credits:       credits,
 			},

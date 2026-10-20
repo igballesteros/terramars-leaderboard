@@ -1,9 +1,12 @@
 package web
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
+
+	"terramars-leaderboard/internal/leaderboard"
 )
 
 // newMatchPage shows an empty add-match form.
@@ -25,7 +28,14 @@ func (s *Server) createMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	entries, problems := form.validate()
+	corporations, err := s.corporations(r.Context())
+	if err != nil {
+		log.Printf("load corporations: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	entries, problems := form.validate(corporations)
 	if len(problems) > 0 {
 		// Show the form again with what was typed and what's wrong.
 		s.renderMatchForm(w, r, http.StatusUnprocessableEntity, form, problems, false)
@@ -54,14 +64,32 @@ func (s *Server) renderMatchForm(w http.ResponseWriter, r *http.Request, status 
 		return
 	}
 
+	corporations, err := s.corporations(r.Context())
+	if err != nil {
+		log.Printf("load corporations: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
 	page := AddMatchPage{
-		Title:      "Add a match",
-		Players:    players,
-		Form:       form,
-		Problems:   problems,
-		Saved:      saved,
-		MinPlayers: minPlayers,
-		MaxPlayers: maxPlayers,
+		Title:        "Add a match",
+		Players:      players,
+		Corporations: corporations,
+		Form:         form,
+		Problems:     problems,
+		Saved:        saved,
+		MinPlayers:   minPlayers,
+		MaxPlayers:   maxPlayers,
 	}
 	render(w, status, "add_match_page.tmpl", page)
+}
+
+// corporations is the list the form suggests and accepts: the official
+// corporations plus any already saved in a match.
+func (s *Server) corporations(ctx context.Context) ([]string, error) {
+	used, err := s.store.UsedCorporations(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return leaderboard.Corporations(used), nil
 }

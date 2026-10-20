@@ -55,6 +55,13 @@
         {{ end }}
         </datalist>
 
+        <!-- Suggestions for the corporation inputs. Only these are accepted (or an empty box). -->
+        <datalist id="corporations">
+        {{ range .Corporations }}
+            <option value="{{ . }}">
+        {{ end }}
+        </datalist>
+
         <!-- Not shown: the "Add player" button copies this row. -->
         <template id="row-template">
             {{ template "match-form-row" .BlankRow }}
@@ -98,7 +105,7 @@
 <tr>
     <td><input name="player" list="players" value="{{ .Player }}" required></td>
     <td><input name="alias" value="{{ .Alias }}"></td>
-    <td><input name="corporation" value="{{ .Corporation }}"></td>
+    <td><input name="corporation" list="corporations" value="{{ .Corporation }}"></td>
     <td><input name="vps" type="number" min="0" value="{{ .VPs }}" required></td>
     <td><input name="credits" type="number" min="0" value="{{ .Credits }}" required></td>
     <td><button type="button" class="remove-row">Remove</button></td>

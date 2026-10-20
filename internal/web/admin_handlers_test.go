@@ -43,8 +43,11 @@ func TestNewMatchPage(t *testing.T) {
 	}
 	body := rec.Body.String()
 
-	// Existing players are offered as suggestions.
-	for _, want := range []string{`<option value="Saitama">`, `<option value="Fsdiaz">`, `action="/admin/matches"`} {
+	// Existing players and corporations (official + already used) are offered as suggestions.
+	for _, want := range []string{
+		`<option value="Saitama">`, `<option value="Fsdiaz">`, `action="/admin/matches"`,
+		`list="corporations"`, `<option value="Tharsis Republic">`, `<option value="Aridor">`,
+	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body missing %q", want)
 		}
@@ -60,8 +63,8 @@ func TestCreateMatch(t *testing.T) {
 	routes := s.Routes()
 
 	rec := postForm(t, routes, "/admin/matches", matchForm("2026-05-05",
-		[5]string{"Saitama", "", "Ecoline", "70", "10"},
-		[5]string{"Guest Gary", "GG", "Helion", "85", "3"},
+		[5]string{"Saitama", "", "ecoline", "70", "10"}, // saved as "Ecoline"
+		[5]string{"Guest Gary", "GG", "", "85", "3"},    // corporation may be left empty
 		[5]string{"uchiha", "", "Credicor", "70", "10"}, // exact tie with Saitama; lower case still finds Uchiha
 	))
 
@@ -101,6 +104,13 @@ func TestCreateMatch(t *testing.T) {
 		}
 	}
 
+	// The corporation is saved with its listed spelling.
+	for _, r := range data.Results {
+		if r.MatchID == 5 && r.PlayerID == 1 && r.Corporation != "Ecoline" {
+			t.Errorf("Saitama's corporation saved as %q, want Ecoline", r.Corporation)
+		}
+	}
+
 	// And the public page shows it.
 	page := httptest.NewRecorder()
 	routes.ServeHTTP(page, httptest.NewRequest(http.MethodGet, "/latestmatch", nil))
@@ -127,6 +137,7 @@ func TestCreateMatchRejectsBadInput(t *testing.T) {
 		{"same player twice", matchForm("2026-05-05", ok, [5]string{"SAITAMA", "", "", "60", "1"}), "Row 2: SAITAMA is already in this match."},
 		{"negative VPs", matchForm("2026-05-05", ok, [5]string{"Niejo", "", "", "-5", "1"}), "Row 2: VPs must be a whole number, 0 or more."},
 		{"text credits", matchForm("2026-05-05", ok, [5]string{"Niejo", "", "", "60", "lots"}), "Row 2: credits must be a whole number, 0 or more."},
+		{"unknown corporation", matchForm("2026-05-05", ok, [5]string{"Niejo", "", "Tharsis Repulic", "60", "1"}), "Row 2: Tharsis Repulic is not a known corporation."},
 	}
 
 	for _, tt := range tests {
