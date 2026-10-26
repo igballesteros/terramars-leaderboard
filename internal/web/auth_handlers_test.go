@@ -65,8 +65,8 @@ func TestLoginSuccess(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("got status %d, want 303; body: %s", rec.Code, rec.Body.String())
 	}
-	if got := rec.Header().Get("Location"); got != "/admin/matches/new" {
-		t.Errorf("redirected to %q", got)
+	if got := rec.Header().Get("Location"); got != "/admin/matches" {
+		t.Errorf("redirected to %q, want /admin/matches", got)
 	}
 
 	cookies := rec.Result().Cookies()
@@ -158,8 +158,12 @@ func TestAdminPagesRequireLogin(t *testing.T) {
 		method string
 		path   string
 	}{
+		{http.MethodGet, "/admin/matches"},
 		{http.MethodGet, "/admin/matches/new"},
 		{http.MethodPost, "/admin/matches"},
+		{http.MethodGet, "/admin/matches/1/edit"},
+		{http.MethodPost, "/admin/matches/1"},
+		{http.MethodPost, "/admin/matches/1/delete"},
 	}
 
 	for _, c := range cookies {

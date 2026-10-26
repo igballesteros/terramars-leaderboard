@@ -36,10 +36,25 @@ func (s *Store) CreateMatch(ctx context.Context, datePlayed string, entries []Ma
 		return 0, fmt.Errorf("new match id: %w", err)
 	}
 
+	err = insertResults(ctx, tx, matchID, entries)
+	if err != nil {
+		return 0, err
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		return 0, fmt.Errorf("commit match: %w", err)
+	}
+	return matchID, nil
+}
+
+// insertResults saves one result row per entry for matchID, creating players
+// for names that don't exist yet. CreateMatch and UpdateMatch both use it.
+func insertResults(ctx context.Context, tx *sql.Tx, matchID int64, entries []MatchEntry) error {
 	for _, entry := range entries {
 		playerID, err := findOrCreatePlayer(ctx, tx, entry.PlayerName)
 		if err != nil {
-			return 0, err
+			return err
 		}
 
 		r := entry.Result
@@ -49,15 +64,10 @@ func (s *Store) CreateMatch(ctx context.Context, datePlayed string, entries []Ma
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 			matchID, playerID, r.Alias, r.Corporation, r.Placement, r.VictoryPoints, r.Credits, r.GamePoints)
 		if err != nil {
-			return 0, fmt.Errorf("insert result for %q: %w", entry.PlayerName, err)
+			return fmt.Errorf("insert result for %q: %w", entry.PlayerName, err)
 		}
 	}
-
-	err = tx.Commit()
-	if err != nil {
-		return 0, fmt.Errorf("commit match: %w", err)
-	}
-	return matchID, nil
+	return nil
 }
 
 // findOrCreatePlayer returns the ID of the player called name, ignoring

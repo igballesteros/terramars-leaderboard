@@ -18,7 +18,7 @@ func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 
 // login checks the submitted username and password. If they're right, it
 // starts a session, puts its token in a cookie and sends the admin to the
-// add-match form.
+// match list.
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	username := r.PostFormValue("username")
 	password := r.PostFormValue("password")
@@ -59,7 +59,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		// http://localhost; it should be turned on once the site is deployed.
 	})
 
-	http.Redirect(w, r, "/admin/matches/new", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/matches", http.StatusSeeOther)
 }
 
 // requireAdmin wraps a handler so it only runs for a logged-in admin. Anyone

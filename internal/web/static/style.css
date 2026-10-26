@@ -417,3 +417,74 @@ button.secondary:hover {
         margin-left: -12px;
     }
 }
+
+/* Links that look like buttons (All matches, Edit) */
+a.button {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--orange);
+    border-radius: var(--radius);
+    background: var(--orange);
+    color: var(--text-on-accent);
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+a.button.secondary {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+a.button.secondary:hover {
+    border-color: var(--text-muted);
+    background: var(--bg-panel);
+}
+
+a.button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Destructive buttons (Delete): red outline, so they don't look like Save */
+button.danger {
+    border-color: var(--red);
+    background: transparent;
+    color: var(--red);
+}
+
+button.danger:hover {
+    background: var(--red);
+    color: var(--text-on-accent);
+}
+
+/* Smaller buttons inside table rows */
+.small,
+a.button.small {
+    padding: 4px 12px;
+    font-size: 14px;
+}
+
+/* Buttons beside an admin page title */
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-actions form,
+.row-actions form {
+    margin: 0;
+}
+
+/* Edit and Delete side by side at the end of a row */
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

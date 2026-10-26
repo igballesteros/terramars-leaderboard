@@ -30,8 +30,12 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /admin/logout", s.logout)
 
 	// Admin pages: only for a logged-in admin.
+	mux.HandleFunc("GET /admin/matches", s.requireAdmin(s.matchListPage))
 	mux.HandleFunc("GET /admin/matches/new", s.requireAdmin(s.newMatchPage))
 	mux.HandleFunc("POST /admin/matches", s.requireAdmin(s.createMatch))
+	mux.HandleFunc("GET /admin/matches/{id}/edit", s.requireAdmin(s.editMatchPage))
+	mux.HandleFunc("POST /admin/matches/{id}", s.requireAdmin(s.updateMatch))
+	mux.HandleFunc("POST /admin/matches/{id}/delete", s.requireAdmin(s.deleteMatch))
 
 	// Rejects POSTs sent by other websites (cross-site request forgery). It
 	// looks at the Sec-Fetch-Site and Origin headers browsers add; GET

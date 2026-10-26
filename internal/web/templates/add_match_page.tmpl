@@ -2,13 +2,11 @@
 <html lang="en">
 {{ template "head" .Title }}
 <body>
-    {{ template "site-header" "" }}
+    {{ template "site-header" "admin" }}
     <main>
         <div class="title-row">
             <h1>{{ .Title }}</h1>
-            <form method="post" action="/admin/logout">
-                <button type="submit" class="secondary">Log out</button>
-            </form>
+            {{ template "admin-actions" }}
         </div>
 
         {{ if .Saved }}
@@ -26,7 +24,7 @@
             </div>
         {{ end }}
 
-        <form class="panel" method="post" action="/admin/matches">
+        <form class="panel" method="post" action="{{ .Action }}">
             <p class="form-row">
                 <label>Date played <input type="date" name="date" value="{{ .Form.Date }}" required></label>
             </p>
@@ -49,7 +47,7 @@
                 <span class="caption">{{ .MinPlayers }} to {{ .MaxPlayers }} players</span>
             </div>
             <div class="form-actions">
-                <button type="submit">Save match</button>
+                <button type="submit">{{ .SubmitLabel }}</button>
             </div>
         </form>
 

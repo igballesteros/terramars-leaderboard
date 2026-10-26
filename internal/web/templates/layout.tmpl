@@ -1,7 +1,8 @@
 {{/* Pieces every page shares. Each page template starts with
      {{ template "head" "Page title" }} and {{ template "site-header" "tab" }},
      where "tab" is the header tab to highlight ("home", "players",
-     "corporations"), or "" for none. */}}
+     "corporations", "admin"), or "" for none. Admin pages also use
+     {{ template "admin-actions" }} beside their title. */}}
 
 {{ define "head" }}
 <head>
@@ -23,7 +24,18 @@
             <a href="/"{{ if eq . "home" }} aria-current="page"{{ end }}>Home</a>
             <a href="/players"{{ if eq . "players" }} aria-current="page"{{ end }}>Players</a>
             <a href="/corporations"{{ if eq . "corporations" }} aria-current="page"{{ end }}>Corporations</a>
+            <a href="/admin/matches"{{ if eq . "admin" }} aria-current="page"{{ end }}>Admin</a>
         </nav>
     </div>
 </header>
+{{ end }}
+
+{{ define "admin-actions" }}
+<div class="admin-actions">
+    <a class="button secondary" href="/admin/matches">All matches</a>
+    <a class="button secondary" href="/admin/matches/new">Add a match</a>
+    <form method="post" action="/admin/logout">
+        <button type="submit" class="secondary">Log out</button>
+    </form>
+</div>
 {{ end }}

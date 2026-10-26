@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "head" "Matches" }}
+<body>
+    {{ template "site-header" "admin" }}
+    <main>
+        <div class="title-row">
+            <h1>Matches</h1>
+            {{ template "admin-actions" }}
+        </div>
+
+        {{ if .Updated }}
+            <p class="message success"><b>Match updated.</b> <a href="/">See the leaderboards</a></p>
+        {{ end }}
+        {{ if .Deleted }}
+            <p class="message success"><b>Match deleted.</b></p>
+        {{ end }}
+
+        {{ if not .Matches }}
+            <p class="message">No matches yet. <a href="/admin/matches/new">Add the first one</a>.</p>
+        {{ else }}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Winner</th><th class="num">Players</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range .Matches }}
+                        <tr>
+                            <td>{{ .DatePlayed }}</td>
+                            <td>{{ .Winners }}</td>
+                            <td class="num">{{ .Players }}</td>
+                            <td class="row-actions">
+                                <a class="button secondary small" href="/admin/matches/{{ .MatchID }}/edit">Edit</a>
+                                <form method="post" action="/admin/matches/{{ .MatchID }}/delete"
+                                      onsubmit="return confirm('Delete the match from {{ .DatePlayed }}? This cannot be undone.')">
+                                    <button type="submit" class="danger small">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ end }}
+    </main>
+</body>
+</html>
