@@ -60,9 +60,10 @@ func TestPlayerPage(t *testing.T) {
 	// The three sections, in order, with Uchiha's numbers.
 	order := []string{
 		"<h1>Uchiha</h1>",
-		"Latest match", "Played on 2026-04-04", "1 of 5", "Phobolog",
+		`Plays as <span class="alias">Milo</span>, <span class="alias">Miloca</span>`,
+		"Latest match", `Played on <time datetime="2026-04-04">Apr 4, 2026</time>`, "1 of 5", "Phobolog",
 		"Lifetime", `<span class="stat-value">323</span>`, "Total VPs · #2", "Game points · #1",
-		"Match history", "2026-04-04", "2026-03-03", "2026-02-02", "2026-01-01",
+		"Match history", "Apr 4, 2026", "Mar 3, 2026", "Feb 2, 2026", "Jan 1, 2026",
 	}
 	last := -1
 	for _, s := range order {

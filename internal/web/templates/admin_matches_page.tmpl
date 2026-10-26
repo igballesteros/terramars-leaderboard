@@ -27,13 +27,13 @@
                     <tbody>
                     {{ range .Matches }}
                         <tr>
-                            <td>{{ .DatePlayed }}</td>
+                            <td><time datetime="{{ .DatePlayed }}">{{ date .DatePlayed }}</time></td>
                             <td>{{ .Winners }}</td>
                             <td class="num">{{ .Players }}</td>
                             <td class="row-actions">
                                 <a class="button secondary small" href="/admin/matches/{{ .MatchID }}/edit">Edit</a>
                                 <form method="post" action="/admin/matches/{{ .MatchID }}/delete"
-                                      onsubmit="return confirm('Delete the match from {{ .DatePlayed }}? This cannot be undone.')">
+                                      onsubmit="return confirm('Delete the match from {{ date .DatePlayed }}? This cannot be undone.')">
                                     <button type="submit" class="danger small">Delete</button>
                                 </form>
                             </td>

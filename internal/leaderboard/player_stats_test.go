@@ -13,11 +13,11 @@ func TestBuildPlayerList(t *testing.T) {
 
 	want := []PlayerListRow{
 		{PlayerID: 6, Name: "Aaron"},
-		{PlayerID: 5, Name: "Fsdiaz", MatchesPlayed: 4, VictoryPoints: 289, GamePoints: 18},
-		{PlayerID: 2, Name: "Karaguro", MatchesPlayed: 4, VictoryPoints: 288, GamePoints: 21},
-		{PlayerID: 4, Name: "Niejo", MatchesPlayed: 4, VictoryPoints: 345, GamePoints: 30},
-		{PlayerID: 1, Name: "Saitama", MatchesPlayed: 4, VictoryPoints: 263, GamePoints: 18},
-		{PlayerID: 3, Name: "Uchiha", MatchesPlayed: 4, VictoryPoints: 323, GamePoints: 33},
+		{PlayerID: 5, Name: "Fsdiaz", MatchesPlayed: 4, VictoryPoints: 289, GamePoints: 18, Aliases: "dlu"},
+		{PlayerID: 2, Name: "Karaguro", MatchesPlayed: 4, VictoryPoints: 288, GamePoints: 21, Aliases: "Koniburo"},
+		{PlayerID: 4, Name: "Niejo", MatchesPlayed: 4, VictoryPoints: 345, GamePoints: 30, Aliases: "Wilsin, bbyryu"},
+		{PlayerID: 1, Name: "Saitama", MatchesPlayed: 4, VictoryPoints: 263, GamePoints: 18, Aliases: "Saritama"},
+		{PlayerID: 3, Name: "Uchiha", MatchesPlayed: 4, VictoryPoints: 323, GamePoints: 33, Aliases: "Milo, Miloca"},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
@@ -98,5 +98,25 @@ func TestBuildPlayerSummary(t *testing.T) {
 				t.Errorf("got  %+v\nwant %+v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestPlayerAliases(t *testing.T) {
+	results := []MatchResult{
+		{PlayerID: 1, Alias: "Tama"},
+		{PlayerID: 1, Alias: "igb"},
+		{PlayerID: 1, Alias: "igb"},
+		{PlayerID: 1, Alias: ""},     // no alias: skipped
+		{PlayerID: 1, Alias: "Bmax"}, // used once, like Tama: A to Z
+		{PlayerID: 2, Alias: "Guro"}, // someone else's
+	}
+
+	got := PlayerAliases(1, results)
+	if want := []string{"igb", "Bmax", "Tama"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	if got := PlayerAliases(99, results); len(got) != 0 {
+		t.Errorf("player with no results: got %v, want none", got)
 	}
 }

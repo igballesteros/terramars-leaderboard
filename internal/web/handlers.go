@@ -77,6 +77,7 @@ func (s *Server) playerPage(w http.ResponseWriter, r *http.Request) {
 
 	page := PlayerPage{
 		Player:  player,
+		Aliases: leaderboard.PlayerAliases(id, data.Results),
 		Summary: leaderboard.BuildPlayerSummary(id, data.Results, data.Players),
 		History: leaderboard.PlayerHistory(id, data.Matches, data.Results),
 	}

@@ -88,7 +88,7 @@ func TestHomePage(t *testing.T) {
 	order := []string{
 		"Welcome to the Terraforming Mars Leaderboard!",
 		"Latest match",
-		"Played on 2026-04-04",
+		`Played on <time datetime="2026-04-04">Apr 4, 2026</time>`,
 		"Lifetime VPs",
 		"Lifetime placements",
 	}
@@ -192,5 +192,39 @@ func TestHomePageMarksLeaders(t *testing.T) {
 	body := rec.Body.String()
 	if got := strings.Count(body, `class="leader"`); got != 3 {
 		t.Errorf("got %d leader rows, want 3", got)
+	}
+}
+
+func TestFontsAreServed(t *testing.T) {
+	routes := newTestServer(t).Routes()
+
+	for _, name := range []string{
+		"saira-semi-condensed-600.woff2", "saira-semi-condensed-700.woff2",
+		"ubuntu-400.woff2", "ubuntu-500.woff2", "ubuntu-700.woff2",
+	} {
+		rec := httptest.NewRecorder()
+		routes.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/static/fonts/"+name, nil))
+
+		if rec.Code != http.StatusOK {
+			t.Errorf("%s: got status %d, want 200", name, rec.Code)
+			continue
+		}
+		if got := rec.Header().Get("Content-Type"); got != "font/woff2" {
+			t.Errorf("%s: Content-Type = %q, want font/woff2", name, got)
+		}
+		if !strings.HasPrefix(rec.Body.String(), "wOF2") {
+			t.Errorf("%s: body is not a WOFF2 file", name)
+		}
+	}
+}
+
+func TestNoExternalRequests(t *testing.T) {
+	// Pages load nothing from other servers (fonts are self-hosted).
+	body := get(t, newTestServer(t).Routes(), "/").Body.String()
+
+	for _, external := range []string{"https://", "http://", "//fonts."} {
+		if strings.Contains(body, external) {
+			t.Errorf("home page refers to an external URL (%q)", external)
+		}
 	}
 }

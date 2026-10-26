@@ -7,6 +7,52 @@
  * against the background it sits on.
  */
 
+/* Fonts: served from /static/fonts/ (embedded in the binary), so the site
+ * makes no requests to other servers. These are the Latin subsets Google
+ * Fonts serves. Licenses: OFL (Saira Semi Condensed) and the Ubuntu Font
+ * Licence, both in the fonts folder. font-display: swap shows text in a
+ * fallback font while a font file is still loading. */
+
+@font-face {
+    font-family: "Saira Semi Condensed";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/saira-semi-condensed-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Saira Semi Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/saira-semi-condensed-700.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Ubuntu";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/ubuntu-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Ubuntu";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("fonts/ubuntu-500.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Ubuntu";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/ubuntu-700.woff2") format("woff2");
+}
+
 :root {
     color-scheme: dark;          /* the browser draws date pickers, spinners and scrollbars dark */
 
@@ -487,4 +533,19 @@ a.button.small {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+}
+
+/* "Plays as Camilo, Sasuke, milow" under a player's name */
+.aliases {
+    margin: -24px 0 32px;        /* tuck it under the h1 */
+    color: var(--text-muted);
+}
+
+.alias {
+    color: var(--text);
+    font-weight: 500;
+}
+
+td.muted {
+    color: var(--text-muted);
 }

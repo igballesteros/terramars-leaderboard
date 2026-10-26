@@ -3,6 +3,7 @@ package leaderboard
 import (
 	"cmp"
 	"slices"
+	"strings"
 )
 
 // PlayerListRow is one player on the players page.
@@ -12,6 +13,7 @@ type PlayerListRow struct {
 	MatchesPlayed int
 	VictoryPoints int
 	GamePoints    int
+	Aliases       string // aliases used, most used first, joined by ", "
 }
 
 // BuildPlayerList lists every player with their lifetime totals, sorted by
@@ -28,6 +30,7 @@ func BuildPlayerList(results []MatchResult, players []Player) []PlayerListRow {
 				row.GamePoints += result.GamePoints
 			}
 		}
+		row.Aliases = strings.Join(PlayerAliases(player.ID, results), ", ")
 		rows = append(rows, row)
 	}
 
@@ -129,4 +132,28 @@ func BuildPlayerSummary(playerID int64, results []MatchResult, players []Player)
 	}
 
 	return summary
+}
+
+// PlayerAliases returns the aliases playerID has played under, most used
+// first, then A to Z. Empty aliases are skipped.
+func PlayerAliases(playerID int64, results []MatchResult) []string {
+	timesUsed := make(map[string]int)
+	for _, result := range results {
+		if result.PlayerID == playerID && result.Alias != "" {
+			timesUsed[result.Alias]++
+		}
+	}
+
+	aliases := []string{}
+	for alias := range timesUsed {
+		aliases = append(aliases, alias)
+	}
+
+	slices.SortFunc(aliases, func(a, b string) int {
+		return cmp.Or(
+			cmp.Compare(timesUsed[b], timesUsed[a]),
+			cmp.Compare(a, b),
+		)
+	})
+	return aliases
 }

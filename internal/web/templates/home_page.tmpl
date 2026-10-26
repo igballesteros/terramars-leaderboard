@@ -10,7 +10,7 @@
             <p class="message">No matches have been played yet.</p>
         {{ else }}
             <h2>Latest match</h2>
-            <p class="caption">Played on {{ .LatestMatchDate }}</p>
+            <p class="caption">Played on <time datetime="{{ .LatestMatchDate }}">{{ date .LatestMatchDate }}</time></p>
             <div class="table-wrap">
                 <table>
                     <thead>

@@ -5,6 +5,7 @@ import "terramars-leaderboard/internal/leaderboard"
 // PlayerPage is the data for player_page.tmpl: one player's numbers.
 type PlayerPage struct {
 	Player  leaderboard.Player
+	Aliases []string // most used first; empty if none
 	Summary leaderboard.PlayerSummary
 	History []leaderboard.PlayerMatchRow // newest first; empty if no matches yet
 }

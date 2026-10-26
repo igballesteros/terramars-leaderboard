@@ -15,7 +15,8 @@ import (
 var templateFS embed.FS
 
 // Parsed once at startup; a broken template stops the server immediately.
-var templates = template.Must(template.ParseFS(templateFS, "templates/*.tmpl"))
+// Funcs must come before parsing, so the templates can use templateFuncs.
+var templates = template.Must(template.New("").Funcs(templateFuncs).ParseFS(templateFS, "templates/*.tmpl"))
 
 // render executes the named template into a buffer first, so a template error
 // returns a clean 500 instead of half a page. status is the HTTP status code

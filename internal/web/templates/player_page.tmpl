@@ -6,13 +6,16 @@
     <main>
         <p class="caption"><a href="/players">← All players</a></p>
         <h1>{{ .Player.Name }}</h1>
+        {{ if .Aliases }}
+            <p class="aliases">Plays as {{ range $i, $alias := .Aliases }}{{ if $i }}, {{ end }}<span class="alias">{{ $alias }}</span>{{ end }}</p>
+        {{ end }}
 
         {{ if not .History }}
             <p class="message">{{ .Player.Name }} hasn't played a match yet.</p>
         {{ else }}
             {{ with .LatestMatch }}
             <h2>Latest match</h2>
-            <p class="caption">Played on {{ .DatePlayed }}</p>
+            <p class="caption">Played on <time datetime="{{ .DatePlayed }}">{{ date .DatePlayed }}</time></p>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -45,7 +48,7 @@
                     </thead>
                     <tbody>
                     {{ range .History }}
-                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td>{{ .DatePlayed }}</td><td>{{ .Placement }} of {{ .Players }}</td><td>{{ .Corporation }}</td><td>{{ .Alias }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td><time datetime="{{ .DatePlayed }}">{{ date .DatePlayed }}</time></td><td>{{ .Placement }} of {{ .Players }}</td><td>{{ .Corporation }}</td><td>{{ .Alias }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
                     {{ end }}
                     </tbody>
                 </table>

@@ -13,11 +13,11 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                        <tr><th>Player</th><th class="num">Matches</th><th class="num">Total VPs</th><th class="num">Game points</th></tr>
+                        <tr><th>Player</th><th>Aliases</th><th class="num">Matches</th><th class="num">Total VPs</th><th class="num">Game points</th></tr>
                     </thead>
                     <tbody>
                     {{ range .Players }}
-                        <tr><td><a class="player-link" href="/players/{{ .PlayerID }}">{{ .Name }}</a></td><td class="num">{{ .MatchesPlayed }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                        <tr><td><a class="player-link" href="/players/{{ .PlayerID }}">{{ .Name }}</a></td><td class="muted">{{ .Aliases }}</td><td class="num">{{ .MatchesPlayed }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .GamePoints }}</td></tr>
                     {{ end }}
                     </tbody>
                 </table>
