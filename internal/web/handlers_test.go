@@ -24,12 +24,13 @@ func openTestStore(t *testing.T) *store.Store {
 	return st
 }
 
-// newTestServer returns a Server backed by a database filled with the mock data.
+// newTestServer returns a Server backed by a database filled with the test
+// fixtures (fixtures_test.go).
 func newTestServer(t *testing.T) *Server {
 	t.Helper()
 
 	st := openTestStore(t)
-	if _, err := st.SeedIfEmpty(context.Background()); err != nil {
+	if err := st.Seed(context.Background(), testPlayers, testMatches, testResults); err != nil {
 		t.Fatalf("seed: %v", err)
 	}
 	return NewServer(st)

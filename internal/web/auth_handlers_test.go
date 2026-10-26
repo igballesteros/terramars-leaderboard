@@ -188,7 +188,7 @@ func TestAdminPagesRequireLogin(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(data.Matches) != 4 {
-		t.Errorf("got %d matches, want the 4 seeded ones", len(data.Matches))
+		t.Errorf("got %d matches, want the 4 fixture ones", len(data.Matches))
 	}
 }
 

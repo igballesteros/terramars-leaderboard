@@ -21,8 +21,8 @@ func TestCreateMatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateMatch: %v", err)
 	}
-	if matchID != 5 {
-		t.Errorf("got match id %d, want 5 (the seed has 4 matches)", matchID)
+	if matchID != 17 {
+		t.Errorf("got match id %d, want 17 (the seed has 16 matches)", matchID)
 	}
 
 	data, err := s.LoadAll(ctx)
@@ -37,8 +37,8 @@ func TestCreateMatch(t *testing.T) {
 
 	got := leaderboard.ResultsForMatch(matchID, data.Results)
 	want := []leaderboard.MatchResult{
-		{MatchID: 5, PlayerID: 1, VictoryPoints: 80, Placement: 1, GamePoints: 12},
-		{MatchID: 5, PlayerID: 6, Alias: "GG", VictoryPoints: 60, Placement: 2, GamePoints: 0},
+		{MatchID: 17, PlayerID: 1, VictoryPoints: 80, Placement: 1, GamePoints: 12},
+		{MatchID: 17, PlayerID: 6, Alias: "GG", VictoryPoints: 60, Placement: 2, GamePoints: 0},
 	}
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Errorf("results: got %+v, want %+v", got, want)

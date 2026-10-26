@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// get requests path from a server with the mock data and returns the response.
+// get requests path from routes and returns the response.
 func get(t *testing.T, routes http.Handler, path string) *httptest.ResponseRecorder {
 	t.Helper()
 

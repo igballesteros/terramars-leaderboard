@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"terramars-leaderboard/internal/leaderboard"
 )
 
 // openTestStore creates a fresh database in a temporary folder that Go
@@ -102,7 +104,47 @@ func TestDeleteMatchDeletesResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(results) != 15 {
-		t.Errorf("got %d results, want 15 (20 minus the 5 from match 1)", len(results))
+	if want := len(seedResults) - 5; len(results) != want {
+		t.Errorf("got %d results, want %d (all seed results minus the 5 from match 1)", len(results), want)
+	}
+}
+
+func TestSeedDataIsScored(t *testing.T) {
+	// Every seed match must be scored exactly like a match saved through the
+	// form: re-scoring it with leaderboard.ScoreMatch changes nothing.
+	for _, match := range seedMatches {
+		results := leaderboard.ResultsForMatch(match.ID, seedResults)
+		if len(results) < 2 {
+			t.Errorf("match %d has %d results, want at least 2", match.ID, len(results))
+			continue
+		}
+
+		for i, scored := range leaderboard.ScoreMatch(results) {
+			if scored != results[i] {
+				t.Errorf("match %d: got %+v, want %+v", match.ID, results[i], scored)
+			}
+		}
+	}
+}
+
+func TestSeedDataUsesKnownNames(t *testing.T) {
+	// Seed corporations must be ones the add-match form accepts, and every
+	// result must belong to a seed player and a seed match.
+	playerIDs := map[int64]bool{}
+	for _, p := range seedPlayers {
+		playerIDs[p.ID] = true
+	}
+	matchIDs := map[int64]bool{}
+	for _, m := range seedMatches {
+		matchIDs[m.ID] = true
+	}
+
+	for _, r := range seedResults {
+		if _, ok := leaderboard.FindCorporation(leaderboard.OfficialCorporations, r.Corporation); !ok {
+			t.Errorf("match %d, player %d: %q is not an official corporation", r.MatchID, r.PlayerID, r.Corporation)
+		}
+		if !playerIDs[r.PlayerID] || !matchIDs[r.MatchID] {
+			t.Errorf("result %+v points at an unknown player or match", r)
+		}
 	}
 }
