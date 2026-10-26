@@ -118,11 +118,11 @@ func TestCreateMatch(t *testing.T) {
 		}
 	}
 
-	// And the public page shows it.
+	// And the home page shows it as the latest match.
 	page := httptest.NewRecorder()
-	routes.ServeHTTP(page, httptest.NewRequest(http.MethodGet, "/latestmatch", nil))
-	if !strings.Contains(page.Body.String(), "2026-05-05") || !strings.Contains(page.Body.String(), "Guest Gary") {
-		t.Errorf("latest match page doesn't show the new match")
+	routes.ServeHTTP(page, httptest.NewRequest(http.MethodGet, "/", nil))
+	if !strings.Contains(page.Body.String(), "Played on 2026-05-05") || !strings.Contains(page.Body.String(), "Guest Gary") {
+		t.Errorf("home page doesn't show the new match")
 	}
 }
 

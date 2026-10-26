@@ -30,15 +30,6 @@ func LatestMatch(matches []Match) (Match, bool) {
 	return latestMatch, true
 }
 
-// LatestMatchDate is the date the lifetime leaderboards are up to date with.
-func LatestMatchDate(matches []Match) string {
-	latestMatch, ok := LatestMatch(matches)
-	if !ok {
-		return ""
-	}
-	return latestMatch.DatePlayed
-}
-
 func buildLifetimePlayerVpsMap(results []MatchResult) map[int64]int {
 	lifetimePlayerVpsMap := make(map[int64]int)
 

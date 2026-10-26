@@ -20,9 +20,6 @@ func NewServer(st *store.Store) *Server {
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.homePage)
-	mux.HandleFunc("GET /latestmatch", s.latestMatchPage)
-	mux.HandleFunc("GET /lifetimevps", s.lifetimeVpsPage)
-	mux.HandleFunc("GET /lifetimeplacements", s.lifetimePlacementsPage)
 
 	mux.HandleFunc("GET /admin/login", s.loginPage)
 	mux.HandleFunc("POST /admin/login", s.login)
