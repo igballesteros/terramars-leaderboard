@@ -10,6 +10,10 @@
     <div>
         <h2>{{ .Title }}</h2>
 
+        <form method="post" action="/admin/logout">
+            <button type="submit">Log out</button>
+        </form>
+
         {{ if .Saved }}
             <p><b>Match saved.</b> <a href="/latestmatch">See the latest match</a> or add another one below.</p>
         {{ end }}

@@ -9,12 +9,16 @@ import (
 	"testing"
 )
 
-// postForm sends values to the handler the way a browser submits a form.
-func postForm(t *testing.T, routes http.Handler, path string, values url.Values) *httptest.ResponseRecorder {
+// postForm sends values to the handler the way a browser submits a form,
+// along with any cookies given (e.g. the session cookie).
+func postForm(t *testing.T, routes http.Handler, path string, values url.Values, cookies ...*http.Cookie) *httptest.ResponseRecorder {
 	t.Helper()
 
 	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(values.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
 	rec := httptest.NewRecorder()
 	routes.ServeHTTP(rec, req)
 	return rec
@@ -35,8 +39,11 @@ func matchForm(date string, rows ...[5]string) url.Values {
 }
 
 func TestNewMatchPage(t *testing.T) {
+	s, cookie := newLoggedInServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/admin/matches/new", nil)
+	req.AddCookie(cookie)
 	rec := httptest.NewRecorder()
-	newTestServer(t).Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/matches/new", nil))
+	s.Routes().ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("got status %d, want 200", rec.Code)
@@ -59,14 +66,14 @@ func TestNewMatchPage(t *testing.T) {
 }
 
 func TestCreateMatch(t *testing.T) {
-	s := newTestServer(t)
+	s, cookie := newLoggedInServer(t)
 	routes := s.Routes()
 
 	rec := postForm(t, routes, "/admin/matches", matchForm("2026-05-05",
 		[5]string{"Saitama", "", "ecoline", "70", "10"}, // saved as "Ecoline"
 		[5]string{"Guest Gary", "GG", "", "85", "3"},    // corporation may be left empty
 		[5]string{"uchiha", "", "Credicor", "70", "10"}, // exact tie with Saitama; lower case still finds Uchiha
-	))
+	), cookie)
 
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("got status %d, want 303; body: %s", rec.Code, rec.Body.String())
@@ -142,9 +149,9 @@ func TestCreateMatchRejectsBadInput(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := newTestServer(t)
+			s, cookie := newLoggedInServer(t)
 
-			rec := postForm(t, s.Routes(), "/admin/matches", tt.values)
+			rec := postForm(t, s.Routes(), "/admin/matches", tt.values, cookie)
 
 			if rec.Code != http.StatusUnprocessableEntity {
 				t.Fatalf("got status %d, want 422", rec.Code)
@@ -173,7 +180,8 @@ func TestCreateMatchWithMissingFields(t *testing.T) {
 	// A form that wasn't made by our page (e.g. a hand-made request).
 	values := url.Values{"date": {"2026-05-05"}, "player": {"A", "B"}, "vps": {"1"}}
 
-	rec := postForm(t, newTestServer(t).Routes(), "/admin/matches", values)
+	s, cookie := newLoggedInServer(t)
+	rec := postForm(t, s.Routes(), "/admin/matches", values, cookie)
 
 	if rec.Code != http.StatusBadRequest {
 		t.Errorf("got status %d, want 400", rec.Code)

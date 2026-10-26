@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Terraforming Mars Leaderboards!</title>
+</head>
+<body>
+    <div>
+        <h1>Terraforming Mars Leaderboards <i>(in Golang)</i></h1>
+    </div>
+    <div>
+        <h2>{{ .Title }}</h2>
+
+        {{ if .Problem }}
+            <p><b>{{ .Problem }}</b></p>
+        {{ end }}
+
+        <form method="post" action="/admin/login">
+            <p>
+                <label>Username: <input name="username" value="{{ .Username }}" autocomplete="username" required></label>
+            </p>
+            <p>
+                <label>Password: <input name="password" type="password" autocomplete="current-password" required></label>
+            </p>
+            <p>
+                <button type="submit">Log in</button>
+            </p>
+        </form>
+    </div>
+</body>
+</html>

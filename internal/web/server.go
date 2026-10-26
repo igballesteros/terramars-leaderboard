@@ -24,8 +24,16 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /lifetimevps", s.lifetimeVpsPage)
 	mux.HandleFunc("GET /lifetimeplacements", s.lifetimePlacementsPage)
 
-	// Admin pages. Not protected yet: step 7 adds the login.
-	mux.HandleFunc("GET /admin/matches/new", s.newMatchPage)
-	mux.HandleFunc("POST /admin/matches", s.createMatch)
-	return mux
+	mux.HandleFunc("GET /admin/login", s.loginPage)
+	mux.HandleFunc("POST /admin/login", s.login)
+	mux.HandleFunc("POST /admin/logout", s.logout)
+
+	// Admin pages: only for a logged-in admin.
+	mux.HandleFunc("GET /admin/matches/new", s.requireAdmin(s.newMatchPage))
+	mux.HandleFunc("POST /admin/matches", s.requireAdmin(s.createMatch))
+
+	// Rejects POSTs sent by other websites (cross-site request forgery). It
+	// looks at the Sec-Fetch-Site and Origin headers browsers add; GET
+	// requests are always let through.
+	return http.NewCrossOriginProtection().Handler(mux)
 }

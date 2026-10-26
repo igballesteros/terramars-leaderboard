@@ -53,3 +53,37 @@ func TestEnsureAdmin(t *testing.T) {
 		t.Errorf("old password %q still matches", "first")
 	}
 }
+
+func TestCheckAdminLogin(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+	if err := s.EnsureAdmin(ctx, "boss", "secret"); err != nil {
+		t.Fatalf("EnsureAdmin: %v", err)
+	}
+
+	tests := []struct {
+		name     string
+		username string
+		password string
+		wantOK   bool
+	}{
+		{"right username and password", "boss", "secret", true},
+		{"wrong password", "boss", "nope", false},
+		{"unknown username", "nobody", "secret", false},
+		{"username in other case", "BOSS", "secret", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id, ok, err := s.CheckAdminLogin(ctx, tt.username, tt.password)
+			if err != nil {
+				t.Fatalf("CheckAdminLogin: %v", err)
+			}
+			if ok != tt.wantOK {
+				t.Errorf("ok = %v, want %v", ok, tt.wantOK)
+			}
+			if ok && id == 0 {
+				t.Errorf("ok but admin ID is 0")
+			}
+		})
+	}
+}
