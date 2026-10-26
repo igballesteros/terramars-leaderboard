@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 
@@ -9,8 +8,27 @@ import (
 	"terramars-leaderboard/internal/store"
 )
 
-func (s *Server) homePage(w http.ResponseWriter, _ *http.Request) {
-	fmt.Fprintf(w, "Terraforming Mars Leaderboards!\n")
+// homePage shows the latest match and both lifetime leaderboards. With no
+// matches saved yet it still answers 200, with a "no matches" message.
+func (s *Server) homePage(w http.ResponseWriter, r *http.Request) {
+	data, ok := s.loadData(w, r)
+	if !ok {
+		return
+	}
+
+	page := HomePage{
+		LifetimeVPs: leaderboard.BuildLifetimeVPs(data.Results, data.Players),
+		Placements:  leaderboard.BuildPlacements(data.Results, data.Players),
+	}
+
+	latestMatch, ok := leaderboard.LatestMatch(data.Matches)
+	if ok {
+		page.LatestMatchDate = latestMatch.DatePlayed
+		latestResults := leaderboard.ResultsForMatch(latestMatch.ID, data.Results)
+		page.LatestMatch = leaderboard.BuildMatch(latestResults, data.Players)
+	}
+
+	render(w, http.StatusOK, "home_page.tmpl", page)
 }
 
 // loadData reads fresh data from the store for this request. If that fails it

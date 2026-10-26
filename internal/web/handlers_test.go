@@ -134,3 +134,63 @@ func TestDatabaseError(t *testing.T) {
 		t.Errorf("got status %d, want 500", rec.Code)
 	}
 }
+
+func TestHomePage(t *testing.T) {
+	rec := httptest.NewRecorder()
+	newTestServer(t).Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("got status %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+
+	// The welcome message, then the three tables in this order.
+	order := []string{
+		"Welcome to the Terraforming Mars Leaderboard!",
+		"Latest match",
+		"Played on 2026-04-04",
+		"Lifetime VPs",
+		"Lifetime placements",
+	}
+	last := -1
+	for _, s := range order {
+		i := strings.Index(body, s)
+		if i == -1 {
+			t.Errorf("body missing %q", s)
+			continue
+		}
+		if i < last {
+			t.Errorf("%q is out of order", s)
+		}
+		last = i
+	}
+
+	// Each section is a real table with rows.
+	if got := strings.Count(body, "<table>"); got != 3 {
+		t.Errorf("got %d tables, want 3", got)
+	}
+	for _, name := range []string{"Saitama", "Uchiha", "Niejo"} {
+		if !strings.Contains(body, "<td>"+name+"</td>") {
+			t.Errorf("no table cell for %s", name)
+		}
+	}
+}
+
+func TestHomePageEmptyDatabase(t *testing.T) {
+	rec := httptest.NewRecorder()
+	NewServer(openTestStore(t)).Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("got status %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	if !strings.Contains(body, "Welcome to the Terraforming Mars Leaderboard!") {
+		t.Errorf("body missing the welcome message")
+	}
+	if !strings.Contains(body, "No matches have been played yet.") {
+		t.Errorf("body missing the no-matches message")
+	}
+	if strings.Contains(body, "<table>") {
+		t.Errorf("empty database should show no tables")
+	}
+}
