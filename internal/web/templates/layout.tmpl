@@ -1,0 +1,22 @@
+{{/* Pieces every page shares. Each page template starts with
+     {{ template "head" "Page title" }} and {{ template "site-header" }}. */}}
+
+{{ define "head" }}
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ . }} · Terraforming Mars Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Ubuntu:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+{{ end }}
+
+{{ define "site-header" }}
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-name" href="/">Terraforming Mars Leaderboard</a>
+    </div>
+</header>
+{{ end }}

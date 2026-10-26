@@ -1,55 +1,56 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Terraforming Mars Leaderboards!</title>
-</head>
+<html lang="en">
+{{ template "head" .Title }}
 <body>
-    <div>
-        <h1>Terraforming Mars Leaderboards <i>(in Golang)</i></h1>
-    </div>
-    <div>
-        <h2>{{ .Title }}</h2>
-
-        <form method="post" action="/admin/logout">
-            <button type="submit">Log out</button>
-        </form>
+    {{ template "site-header" }}
+    <main>
+        <div class="title-row">
+            <h1>{{ .Title }}</h1>
+            <form method="post" action="/admin/logout">
+                <button type="submit" class="secondary">Log out</button>
+            </form>
+        </div>
 
         {{ if .Saved }}
-            <p><b>Match saved.</b> <a href="/">See the leaderboards</a> or add another one below.</p>
+            <p class="message success"><b>Match saved.</b> <a href="/">See the leaderboards</a> or add another one below.</p>
         {{ end }}
 
         {{ if .Problems }}
-            <p><b>Please fix the following:</b></p>
-            <ul>
-            {{ range .Problems }}
-                <li>{{ . }}</li>
-            {{ end }}
-            </ul>
+            <div class="message problem">
+                <b>Please fix the following:</b>
+                <ul>
+                {{ range .Problems }}
+                    <li>{{ . }}</li>
+                {{ end }}
+                </ul>
+            </div>
         {{ end }}
 
-        <form method="post" action="/admin/matches">
-            <p>
-                <label>Date played: <input type="date" name="date" value="{{ .Form.Date }}" required></label>
+        <form class="panel" method="post" action="/admin/matches">
+            <p class="form-row">
+                <label>Date played <input type="date" name="date" value="{{ .Form.Date }}" required></label>
             </p>
 
-            <table>
-                <thead>
-                    <tr><th>Player</th><th>Alias</th><th>Corporation</th><th>VPs</th><th>Credits</th><th></th></tr>
-                </thead>
-                <tbody id="rows">
-                {{ range .Form.Rows }}
-                    {{ template "match-form-row" . }}
-                {{ end }}
-                </tbody>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Player</th><th>Alias</th><th>Corporation</th><th>VPs</th><th>Credits</th><th></th></tr>
+                    </thead>
+                    <tbody id="rows">
+                    {{ range .Form.Rows }}
+                        {{ template "match-form-row" . }}
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
 
-            <p>
-                <button type="button" id="add-row">Add player</button>
-                ({{ .MinPlayers }} to {{ .MaxPlayers }} players)
-            </p>
-            <p>
+            <div class="form-actions">
+                <button type="button" id="add-row" class="secondary">Add player</button>
+                <span class="caption">{{ .MinPlayers }} to {{ .MaxPlayers }} players</span>
+            </div>
+            <div class="form-actions">
                 <button type="submit">Save match</button>
-            </p>
+            </div>
         </form>
 
         <!-- Suggestions for the player inputs: existing players. Any new name creates a new player. -->
@@ -70,7 +71,7 @@
         <template id="row-template">
             {{ template "match-form-row" .BlankRow }}
         </template>
-    </div>
+    </main>
 
     <script>
         const minPlayers = {{ .MinPlayers }};
@@ -112,6 +113,6 @@
     <td><input name="corporation" list="corporations" value="{{ .Corporation }}"></td>
     <td><input name="vps" type="number" min="0" value="{{ .VPs }}" required></td>
     <td><input name="credits" type="number" min="0" value="{{ .Credits }}" required></td>
-    <td><button type="button" class="remove-row">Remove</button></td>
+    <td><button type="button" class="remove-row secondary">Remove</button></td>
 </tr>
 {{ end }}

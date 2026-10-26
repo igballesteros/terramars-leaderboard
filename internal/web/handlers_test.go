@@ -133,3 +133,58 @@ func TestHomePageEmptyDatabase(t *testing.T) {
 		t.Errorf("empty database should show no tables")
 	}
 }
+
+func TestStylesheet(t *testing.T) {
+	rec := httptest.NewRecorder()
+	newTestServer(t).Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/static/style.css", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("got status %d, want 200", rec.Code)
+	}
+	if got := rec.Header().Get("Content-Type"); !strings.HasPrefix(got, "text/css") {
+		t.Errorf("Content-Type = %q, want text/css", got)
+	}
+	if !strings.Contains(rec.Body.String(), "--bg-page") {
+		t.Errorf("body doesn't look like our stylesheet")
+	}
+}
+
+func TestPagesUseTheLayout(t *testing.T) {
+	s, cookie := newLoggedInServer(t)
+	routes := s.Routes()
+
+	for _, path := range []string{"/", "/admin/login", "/admin/matches/new"} {
+		t.Run(path, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req.AddCookie(cookie)
+			rec := httptest.NewRecorder()
+			routes.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusOK {
+				t.Fatalf("got status %d, want 200", rec.Code)
+			}
+			body := rec.Body.String()
+			for _, want := range []string{
+				`<link rel="stylesheet" href="/static/style.css">`,
+				`<meta name="viewport"`,
+				`class="site-name" href="/"`,
+			} {
+				if !strings.Contains(body, want) {
+					t.Errorf("body missing %q", want)
+				}
+			}
+		})
+	}
+}
+
+func TestHomePageMarksLeaders(t *testing.T) {
+	rec := httptest.NewRecorder()
+	newTestServer(t).Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	// One leader row per table: Uchiha won the latest match, Niejo leads
+	// lifetime VPs, Uchiha leads lifetime placements.
+	body := rec.Body.String()
+	if got := strings.Count(body, `class="leader"`); got != 3 {
+		t.Errorf("got %d leader rows, want 3", got)
+	}
+}

@@ -1,50 +1,57 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Terraforming Mars Leaderboards!</title>
-</head>
+<html lang="en">
+{{ template "head" "Home" }}
 <body>
-    <h1>Welcome to the Terraforming Mars Leaderboard!</h1>
+    {{ template "site-header" }}
+    <main>
+        <h1>Welcome to the Terraforming Mars Leaderboard!</h1>
 
-    {{ if not .LatestMatch }}
-        <p>No matches have been played yet.</p>
-    {{ else }}
-        <h2>Latest match</h2>
-        <p>Played on {{ .LatestMatchDate }}</p>
-        <table>
-            <thead>
-                <tr><th>Place</th><th>Player</th><th>Alias</th><th>Corporation</th><th>VPs</th><th>Credits</th><th>Game points</th></tr>
-            </thead>
-            <tbody>
-            {{ range .LatestMatch }}
-                <tr><td>{{ .Placement }}</td><td>{{ .Name }}</td><td>{{ .Alias }}</td><td>{{ .Corporation }}</td><td>{{ .VictoryPoints }}</td><td>{{ .Credits }}</td><td>{{ .GamePoints }}</td></tr>
-            {{ end }}
-            </tbody>
-        </table>
+        {{ if not .LatestMatch }}
+            <p class="message">No matches have been played yet.</p>
+        {{ else }}
+            <h2>Latest match</h2>
+            <p class="caption">Played on {{ .LatestMatchDate }}</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th class="num">Place</th><th>Player</th><th>Alias</th><th>Corporation</th><th class="num">VPs</th><th class="num">Credits</th><th class="num">Game points</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range .LatestMatch }}
+                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td class="num">{{ .Placement }}</td><td>{{ .Name }}</td><td>{{ .Alias }}</td><td>{{ .Corporation }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
 
-        <h2>Lifetime VPs</h2>
-        <table>
-            <thead>
-                <tr><th>Player</th><th>Total VPs</th></tr>
-            </thead>
-            <tbody>
-            {{ range .LifetimeVPs }}
-                <tr><td>{{ .Name }}</td><td>{{ .VictoryPoints }}</td></tr>
-            {{ end }}
-            </tbody>
-        </table>
+            <h2>Lifetime VPs</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Player</th><th class="num">Total VPs</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range $i, $row := .LifetimeVPs }}
+                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td>{{ $row.Name }}</td><td class="num">{{ $row.VictoryPoints }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
 
-        <h2>Lifetime placements</h2>
-        <table>
-            <thead>
-                <tr><th>Player</th><th>Game points</th><th>1st</th><th>2nd</th><th>3rd</th></tr>
-            </thead>
-            <tbody>
-            {{ range .Placements }}
-                <tr><td>{{ .Name }}</td><td>{{ .GamePoints }}</td><td>{{ .FirstPlaces }}</td><td>{{ .SecondPlaces }}</td><td>{{ .ThirdPlaces }}</td></tr>
-            {{ end }}
-            </tbody>
-        </table>
-    {{ end }}
+            <h2>Lifetime placements</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Player</th><th class="num">Game points</th><th class="num">1st</th><th class="num">2nd</th><th class="num">3rd</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range $i, $row := .Placements }}
+                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td>{{ $row.Name }}</td><td class="num">{{ $row.GamePoints }}</td><td class="num">{{ $row.FirstPlaces }}</td><td class="num">{{ $row.SecondPlaces }}</td><td class="num">{{ $row.ThirdPlaces }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ end }}
+    </main>
 </body>
 </html>
