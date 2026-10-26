@@ -2,7 +2,7 @@
 <html lang="en">
 {{ template "head" "Home" }}
 <body>
-    {{ template "site-header" }}
+    {{ template "site-header" "home" }}
     <main>
         <h1>Welcome to the Terraforming Mars Leaderboard!</h1>
 
@@ -18,7 +18,7 @@
                     </thead>
                     <tbody>
                     {{ range .LatestMatch }}
-                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td class="num">{{ .Placement }}</td><td>{{ .Name }}</td><td>{{ .Alias }}</td><td>{{ .Corporation }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td class="num">{{ .Placement }}</td><td><a class="player-link" href="/players/{{ .PlayerID }}">{{ .Name }}</a></td><td>{{ .Alias }}</td><td>{{ .Corporation }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
                     {{ end }}
                     </tbody>
                 </table>
@@ -32,7 +32,7 @@
                     </thead>
                     <tbody>
                     {{ range $i, $row := .LifetimeVPs }}
-                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td>{{ $row.Name }}</td><td class="num">{{ $row.VictoryPoints }}</td></tr>
+                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td><a class="player-link" href="/players/{{ $row.PlayerID }}">{{ $row.Name }}</a></td><td class="num">{{ $row.VictoryPoints }}</td></tr>
                     {{ end }}
                     </tbody>
                 </table>
@@ -46,7 +46,7 @@
                     </thead>
                     <tbody>
                     {{ range $i, $row := .Placements }}
-                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td>{{ $row.Name }}</td><td class="num">{{ $row.GamePoints }}</td><td class="num">{{ $row.FirstPlaces }}</td><td class="num">{{ $row.SecondPlaces }}</td><td class="num">{{ $row.ThirdPlaces }}</td></tr>
+                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td><a class="player-link" href="/players/{{ $row.PlayerID }}">{{ $row.Name }}</a></td><td class="num">{{ $row.GamePoints }}</td><td class="num">{{ $row.FirstPlaces }}</td><td class="num">{{ $row.SecondPlaces }}</td><td class="num">{{ $row.ThirdPlaces }}</td></tr>
                     {{ end }}
                     </tbody>
                 </table>

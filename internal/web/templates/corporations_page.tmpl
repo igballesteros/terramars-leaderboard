@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "head" "Corporations" }}
+<body>
+    {{ template "site-header" "corporations" }}
+    <main>
+        <h1>Corporations</h1>
+
+        {{ if not .Wins }}
+            <p class="message">No corporations recorded yet.</p>
+        {{ else }}
+            <h2>Wins per corporation</h2>
+            <p class="caption">How many matches each corporation finished 1st in.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Corporation</th><th class="num">Wins</th><th class="num">Played</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range $row := .Wins }}
+                        <tr{{ if and (gt $row.Wins 0) (eq $row.Wins $.TopWins) }} class="leader"{{ end }}><td>{{ $row.Corporation }}</td><td class="num">{{ $row.Wins }}</td><td class="num">{{ $row.Played }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>VPs per corporation</h2>
+            <p class="caption">Sorted by average VPs per match, so corporations picked less often still compare fairly.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Corporation</th><th class="num">Average VPs</th><th class="num">Total VPs</th><th class="num">Played</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range $i, $row := .VPs }}
+                        <tr{{ if eq $i 0 }} class="leader"{{ end }}><td>{{ $row.Corporation }}</td><td class="num">{{ printf "%.1f" $row.AverageVPs }}</td><td class="num">{{ $row.TotalVPs }}</td><td class="num">{{ $row.Played }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ end }}
+    </main>
+</body>
+</html>

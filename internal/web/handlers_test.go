@@ -108,9 +108,14 @@ func TestHomePage(t *testing.T) {
 	if got := strings.Count(body, "<table>"); got != 3 {
 		t.Errorf("got %d tables, want 3", got)
 	}
-	for _, name := range []string{"Saitama", "Uchiha", "Niejo"} {
-		if !strings.Contains(body, "<td>"+name+"</td>") {
-			t.Errorf("no table cell for %s", name)
+	// Each name links to that player's page.
+	for _, link := range []string{
+		`href="/players/1">Saitama</a>`,
+		`href="/players/3">Uchiha</a>`,
+		`href="/players/4">Niejo</a>`,
+	} {
+		if !strings.Contains(body, link) {
+			t.Errorf("body missing player link %q", link)
 		}
 	}
 }
@@ -153,7 +158,7 @@ func TestPagesUseTheLayout(t *testing.T) {
 	s, cookie := newLoggedInServer(t)
 	routes := s.Routes()
 
-	for _, path := range []string{"/", "/admin/login", "/admin/matches/new"} {
+	for _, path := range []string{"/", "/players", "/players/1", "/corporations", "/admin/login", "/admin/matches/new"} {
 		t.Run(path, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, path, nil)
 			req.AddCookie(cookie)

@@ -1,5 +1,7 @@
 {{/* Pieces every page shares. Each page template starts with
-     {{ template "head" "Page title" }} and {{ template "site-header" }}. */}}
+     {{ template "head" "Page title" }} and {{ template "site-header" "tab" }},
+     where "tab" is the header tab to highlight ("home", "players",
+     "corporations"), or "" for none. */}}
 
 {{ define "head" }}
 <head>
@@ -17,6 +19,11 @@
 <header class="site-header">
     <div class="site-header-inner">
         <a class="site-name" href="/">Terraforming Mars Leaderboard</a>
+        <nav class="tabs">
+            <a href="/"{{ if eq . "home" }} aria-current="page"{{ end }}>Home</a>
+            <a href="/players"{{ if eq . "players" }} aria-current="page"{{ end }}>Players</a>
+            <a href="/corporations"{{ if eq . "corporations" }} aria-current="page"{{ end }}>Corporations</a>
+        </nav>
     </div>
 </header>
 {{ end }}

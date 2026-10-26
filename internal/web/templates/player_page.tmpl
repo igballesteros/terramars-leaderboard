@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "head" .Player.Name }}
+<body>
+    {{ template "site-header" "players" }}
+    <main>
+        <p class="caption"><a href="/players">← All players</a></p>
+        <h1>{{ .Player.Name }}</h1>
+
+        {{ if not .History }}
+            <p class="message">{{ .Player.Name }} hasn't played a match yet.</p>
+        {{ else }}
+            {{ with .LatestMatch }}
+            <h2>Latest match</h2>
+            <p class="caption">Played on {{ .DatePlayed }}</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Place</th><th>Corporation</th><th>Alias</th><th class="num">VPs</th><th class="num">Credits</th><th class="num">Game points</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td>{{ .Placement }} of {{ .Players }}</td><td>{{ .Corporation }}</td><td>{{ .Alias }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {{ end }}
+
+            {{ with .Summary }}
+            <h2>Lifetime</h2>
+            <div class="stats">
+                <div class="stat"><span class="stat-value">{{ .MatchesPlayed }}</span><span class="stat-label">Matches</span></div>
+                <div class="stat"><span class="stat-value">{{ .VictoryPoints }}</span><span class="stat-label">Total VPs · #{{ .VPsRank }}</span></div>
+                <div class="stat"><span class="stat-value">{{ .GamePoints }}</span><span class="stat-label">Game points · #{{ .PlacementsRank }}</span></div>
+                <div class="stat"><span class="stat-value">{{ .FirstPlaces }}</span><span class="stat-label">1st places</span></div>
+                <div class="stat"><span class="stat-value">{{ .SecondPlaces }}</span><span class="stat-label">2nd places</span></div>
+                <div class="stat"><span class="stat-value">{{ .ThirdPlaces }}</span><span class="stat-label">3rd places</span></div>
+            </div>
+            {{ end }}
+
+            <h2>Match history</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Place</th><th>Corporation</th><th>Alias</th><th class="num">VPs</th><th class="num">Credits</th><th class="num">Game points</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range .History }}
+                        <tr{{ if eq .Placement 1 }} class="leader"{{ end }}><td>{{ .DatePlayed }}</td><td>{{ .Placement }} of {{ .Players }}</td><td>{{ .Corporation }}</td><td>{{ .Alias }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .Credits }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ end }}
+    </main>
+</body>
+</html>

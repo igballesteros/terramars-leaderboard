@@ -6,6 +6,7 @@ import (
 )
 
 type MatchRow struct {
+	PlayerID      int64
 	Name          string
 	Alias         string
 	Corporation   string
@@ -44,6 +45,7 @@ func BuildMatch(results []MatchResult, players []Player) []MatchRow {
 
 	for _, result := range sorted {
 		matchLeaderboard = append(matchLeaderboard, MatchRow{
+			PlayerID:      result.PlayerID,
 			Name:          playerName(playerMap, result.PlayerID, result.Alias),
 			Alias:         result.Alias,
 			Corporation:   result.Corporation,

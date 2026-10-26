@@ -21,6 +21,9 @@ func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.homePage)
 	mux.Handle("GET /static/", staticFiles())
+	mux.HandleFunc("GET /players", s.playersPage)
+	mux.HandleFunc("GET /players/{id}", s.playerPage)
+	mux.HandleFunc("GET /corporations", s.corporationsPage)
 
 	mux.HandleFunc("GET /admin/login", s.loginPage)
 	mux.HandleFunc("POST /admin/login", s.login)

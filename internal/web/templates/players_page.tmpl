@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "head" "Players" }}
+<body>
+    {{ template "site-header" "players" }}
+    <main>
+        <h1>Players</h1>
+
+        {{ if not .Players }}
+            <p class="message">No players yet.</p>
+        {{ else }}
+            <p class="caption">Pick a player to see their matches and stats.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Player</th><th class="num">Matches</th><th class="num">Total VPs</th><th class="num">Game points</th></tr>
+                    </thead>
+                    <tbody>
+                    {{ range .Players }}
+                        <tr><td><a class="player-link" href="/players/{{ .PlayerID }}">{{ .Name }}</a></td><td class="num">{{ .MatchesPlayed }}</td><td class="num">{{ .VictoryPoints }}</td><td class="num">{{ .GamePoints }}</td></tr>
+                    {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ end }}
+    </main>
+</body>
+</html>
